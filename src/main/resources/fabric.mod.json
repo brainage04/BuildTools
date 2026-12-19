@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "buildtools",
+  "version": "${meta_version}",
+  "name": "BuildTools",
+  "description": "Client-side building wand: click two blocks to copy their coordinates as \"X1 Y1 Z1 to X2 Y2 Z2\".",
+  "authors": [
+    "brainage04"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.brainage04.buildtools.client.BuildToolsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${lib_fabric_loader}",
+    "minecraft": "~${lib_minecraft}",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
