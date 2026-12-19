@@ -56,6 +56,10 @@ tasks {
     }
 }
 
+base {
+    archivesName = mod["meta.id"]!!
+}
+
 java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25

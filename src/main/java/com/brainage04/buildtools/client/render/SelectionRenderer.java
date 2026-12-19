@@ -46,10 +46,24 @@ public final class SelectionRenderer {
         final BlockPos pos1 = this.selection.pos1();
         final BlockPos pos2 = this.selection.pos2();
         if (pos1 != null) {
-            this.submitShape(collector, camera, Shapes.block(), pos1.getX(), pos1.getY(), pos1.getZ(), POS1_COLOR);
+            this.submitShape(
+                    collector,
+                    camera,
+                    Shapes.block(),
+                    pos1.getX(),
+                    pos1.getY(),
+                    pos1.getZ(),
+                    POS1_COLOR);
         }
         if (pos2 != null && !pos2.equals(pos1)) {
-            this.submitShape(collector, camera, Shapes.block(), pos2.getX(), pos2.getY(), pos2.getZ(), POS2_COLOR);
+            this.submitShape(
+                    collector,
+                    camera,
+                    Shapes.block(),
+                    pos2.getX(),
+                    pos2.getY(),
+                    pos2.getZ(),
+                    POS2_COLOR);
         }
         if (pos1 != null && pos2 != null && !pos1.equals(pos2)) {
             this.refreshBox(pos1, pos2);

@@ -61,7 +61,7 @@ public final class WandHandler {
             return;
         }
         if (!player.hasInfiniteMaterials()) {
-            this.sendMessage("A wand item can only be given in Creative mode; toggle wand mode instead");
+            this.sendMessage("The wand item needs Creative mode, use wand mode instead");
             return;
         }
         final int hotbarIndex = player.getInventory().getSelectedSlot();
@@ -124,7 +124,8 @@ public final class WandHandler {
             return;
         }
         Minecraft.getInstance().keyboardHandler.setClipboard(text);
-        this.sendMessage((this.selection.hasBothCorners() ? "Copied: " : singleCornerPrefix) + text);
+        final String prefix = this.selection.hasBothCorners() ? "Copied: " : singleCornerPrefix;
+        this.sendMessage(prefix + text);
     }
 
     private void sendMessage(final @NotNull String text) {
