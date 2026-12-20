@@ -22,26 +22,26 @@ public enum WandUtil {
 
     /** Items that act as the wand while wand mode is on. */
     private static boolean isModeItem(final @NotNull Item item) {
-        return item == Items.STICK || item == Items.WOODEN_AXE;
+        return item == Items.BREEZE_ROD;
     }
 
     /**
-     * Whether the stack acts as the wand: a stack made by {@link #createWand()}, or a stick or
-     * wooden axe while wand mode is on.
+     * Whether the stack acts as the wand: a stack made by {@link #createWand()}, or an empty hand
+     * or a breeze rod while wand mode is on.
      */
     public static boolean isWand(final @NotNull ItemStack stack, final boolean wandMode) {
+        if (wandMode && (stack.isEmpty() || isModeItem(stack.getItem()))) {
+            return true;
+        }
         if (stack.isEmpty()) {
             return false;
-        }
-        if (wandMode && isModeItem(stack.getItem())) {
-            return true;
         }
         final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data != null && data.matchedBy(WAND_DATA);
     }
 
     public static @NotNull ItemStack createWand() {
-        final ItemStack stack = new ItemStack(Items.STICK);
+        final ItemStack stack = new ItemStack(Items.BREEZE_ROD);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(WAND_DATA.copy()));
         stack.set(DataComponents.ITEM_NAME, Component.literal("BuildTools Wand"));
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);

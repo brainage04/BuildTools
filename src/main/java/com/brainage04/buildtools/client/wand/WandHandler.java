@@ -1,6 +1,8 @@
 package com.brainage04.buildtools.client.wand;
 
+import com.brainage04.buildtools.client.BuildToolsClient;
 import com.brainage04.buildtools.client.selection.Selection;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -10,6 +12,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +29,9 @@ import org.jetbrains.annotations.NotNull;
  * placing or using anything and sends no packet to the server.
  */
 public final class WandHandler {
+    private static final Identifier WAND_PHASE =
+            Identifier.fromNamespaceAndPath(BuildToolsClient.MOD_ID, "wand");
+
     private final @NotNull Selection selection;
     private boolean wandMode;
 
@@ -34,16 +40,19 @@ public final class WandHandler {
     }
 
     public void register() {
-        AttackBlockCallback.EVENT.register(this::onAttackBlock);
-        UseBlockCallback.EVENT.register(this::onUseBlock);
-        UseItemCallback.EVENT.register(this::onUseItem);
+        AttackBlockCallback.EVENT.register(WAND_PHASE, this::onAttackBlock);
+        UseBlockCallback.EVENT.register(WAND_PHASE, this::onUseBlock);
+        UseItemCallback.EVENT.register(WAND_PHASE, this::onUseItem);
+        AttackBlockCallback.EVENT.addPhaseOrdering(WAND_PHASE, Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.addPhaseOrdering(WAND_PHASE, Event.DEFAULT_PHASE);
+        UseItemCallback.EVENT.addPhaseOrdering(WAND_PHASE, Event.DEFAULT_PHASE);
     }
 
     public void toggleWandMode() {
         this.wandMode = !this.wandMode;
         this.sendMessage(
                 this.wandMode
-                        ? "Wand mode: ON (a held stick or wooden axe is the wand)"
+                        ? "Wand mode: ON (an empty hand or a held breeze rod is the wand)"
                         : "Wand mode: OFF");
     }
 

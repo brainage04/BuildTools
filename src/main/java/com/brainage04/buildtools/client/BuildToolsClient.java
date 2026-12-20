@@ -27,7 +27,7 @@ public final class BuildToolsClient implements ClientModInitializer {
                         new KeyMapping(
                                 "key." + MOD_ID + ".toggle_wand_mode",
                                 InputConstants.Type.KEYBOARD,
-                                InputConstants.KEY_B,
+                                InputConstants.KEY_M,
                                 KeyMapping.Category.register(
                                         Identifier.fromNamespaceAndPath(MOD_ID, "general"))));
         ClientTickEvents.END_CLIENT_TICK.register(

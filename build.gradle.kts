@@ -37,6 +37,16 @@ loom {
     }
 }
 
+fabricApi {
+    configureTests {
+        modId.set("buildtools-gametest")
+        createSourceSet.set(true)
+        enableGameTests.set(false)
+        enableClientGameTests.set(true)
+        eula.set(true)
+    }
+}
+
 tasks {
     test {
         useJUnitPlatform()

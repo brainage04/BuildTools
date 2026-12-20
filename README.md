@@ -6,7 +6,7 @@ BuildTools is a client-side Fabric mod for Minecraft 26.3 that copies building c
 
 - **Wand**: left-click a block for Pos 1 (the block is not broken), right-click a block for Pos 2, and each click copies the result to the clipboard
 - **Clipboard format**: `X Y Z` for one block, `X1 Y1 Z1 to X2 Y2 Z2` for two different blocks
-- **Wand item**: a tagged BuildTools Wand stick (Creative only), or wand mode where a held stick or wooden axe is the wand and every other item behaves normally
+- **Wand item**: a tagged BuildTools Wand breeze rod (Creative only), or wand mode where an empty hand or a held breeze rod is the wand and every other item behaves normally
 - **Clear**: sneak + right-click air with the wand empties the selection
 - **Outlines**: wireframes around Pos 1 (green), Pos 2 (red) and the box between them (white)
 - **Action bar**: shows `Pos 1: X Y Z`, `Pos 2: X Y Z` or `Copied: X1 Y1 Z1 to X2 Y2 Z2` after each click
@@ -20,7 +20,7 @@ BuildTools is a client-side Fabric mod for Minecraft 26.3 that copies building c
 ## Commands/Keybinds
 
 - `/buildtools wand` - puts a BuildTools Wand in the selected hotbar slot (Creative only)
-- `/buildtools mode`, `B` (Toggle Wand Mode) - toggles wand mode
+- `/buildtools mode`, `M` (Toggle Wand Mode) - toggles wand mode
 - `/buildtools clear` - clears the selection
 
 ## Documentation

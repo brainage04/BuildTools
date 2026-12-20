@@ -1,0 +1,141 @@
+package com.brainage04.buildtools.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.brainage04.buildtools.client.wand.WandUtil;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+@SuppressWarnings("UnstableApiUsage")
+public final class BuildToolsClientGameTest implements FabricClientGameTest {
+    private static final BlockPos BLOCK_A = new BlockPos(0, 99, 0);
+    private static final BlockPos BLOCK_B = new BlockPos(1, 99, 0);
+    private static final String BLOCK_A_TEXT = "0 99 0";
+    private static final String BLOCK_B_TEXT = "1 99 0";
+    private static final String RANGE_TEXT = BLOCK_A_TEXT + " to " + BLOCK_B_TEXT;
+
+    @Override
+    public void runTest(final ClientGameTestContext context) {
+        try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+            singleplayer.getServer().runCommand("gamemode creative @a");
+            singleplayer.getServer().runCommand("forceload add 0 0");
+            singleplayer.getServer().runCommand("setblock 0 99 0 minecraft:stone");
+            singleplayer.getServer().runCommand("setblock 1 99 0 minecraft:stone");
+            singleplayer.getServer().runCommand("tp @a 0.5 100.0 0.5 0 90");
+            context.waitTicks(20);
+            singleplayer.getConnection().waitForChunksRender(true, 200);
+
+            assertDefaultKey(context);
+            context.runOnClient(client -> client.getConnection().sendCommand("buildtools wand"));
+            context.waitTicks(5);
+            assertMainHandWand(context);
+
+            context.getInput().lookAt(BLOCK_A);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_A_TEXT);
+            assertBlock(context, BLOCK_A);
+
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_A_TEXT);
+
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, RANGE_TEXT);
+            assertBlock(context, BLOCK_B);
+
+            context.getInput().lookAt(0.0F, -90.0F);
+            context.waitTicks(5);
+            context.getInput().holdShift();
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().releaseShift();
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_A);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_A_TEXT);
+
+            context.getInput().pressKey(KeyMapping.get("key.buildtools.toggle_wand_mode"));
+            context.waitTicks(5);
+            context.getInput().pressKey(options -> options.keyHotbarSlots[1]);
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_B_TEXT);
+            assertBlock(context, BLOCK_B);
+
+            context.runOnClient(
+                    client ->
+                            client.player
+                                    .getInventory()
+                                    .setItem(1, new ItemStack(Items.BREEZE_ROD)));
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_A);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
+        }
+    }
+
+    private static void assertDefaultKey(final ClientGameTestContext context) {
+        final String key =
+                context.computeOnClient(
+                        client ->
+                                KeyMapping.get("key.buildtools.toggle_wand_mode")
+                                        .getDefaultKey()
+                                        .getName());
+        if (!"key.keyboard.m".equals(key)) {
+            throw new AssertionError(
+                    "Expected the Toggle Wand Mode default key to be M, but it is " + key + ".");
+        }
+    }
+
+    private static void assertMainHandWand(final ClientGameTestContext context) {
+        context.runOnClient(
+                client -> {
+                    final ItemStack stack = client.player.getMainHandItem();
+                    if (!stack.is(Items.BREEZE_ROD)
+                            || !stack.getHoverName().getString().equals("BuildTools Wand")
+                            || !WandUtil.isWand(stack, false)) {
+                        throw new AssertionError(
+                                "Expected /buildtools wand to give a tagged Breeze Rod, but got "
+                                        + stack.getHoverName().getString()
+                                        + ".");
+                    }
+                });
+    }
+
+    private static void assertClipboard(
+            final ClientGameTestContext context, final String expected) {
+        final String actual =
+                context.computeOnClient(client -> client.keyboardHandler.getClipboard());
+        if (!expected.equals(actual)) {
+            throw new AssertionError(
+                    "Expected the clipboard to hold \"" + expected + "\", but it holds \"" + actual + "\".");
+        }
+    }
+
+    private static void assertBlock(final ClientGameTestContext context, final BlockPos pos) {
+        final boolean stone =
+                context.computeOnClient(client -> client.level.getBlockState(pos).is(Blocks.STONE));
+        if (!stone) {
+            throw new AssertionError(
+                    "Expected the wand click to leave the block at " + pos.toShortString() + " intact.");
+        }
+    }
+}
