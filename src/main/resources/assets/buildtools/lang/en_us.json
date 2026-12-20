@@ -1,4 +1,4 @@
 {
-  "key.categories.buildtools.general": "BuildTools",
+  "key.category.buildtools.general": "BuildTools",
   "key.buildtools.toggle_wand_mode": "Toggle Wand Mode"
 }
