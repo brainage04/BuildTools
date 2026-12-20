@@ -39,7 +39,7 @@ loom {
 
 fabricApi {
     configureTests {
-        modId.set("buildtools-gametest")
+        modId.set("${mod["meta.id"]}-gametest")
         createSourceSet.set(true)
         enableGameTests.set(false)
         enableClientGameTests.set(true)

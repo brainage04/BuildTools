@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-@SuppressWarnings("UnstableApiUsage")
+@SuppressWarnings("UnstableApiUsage") // Fabric's client GameTest API is experimental
 public final class BuildToolsClientGameTest implements FabricClientGameTest {
     private static final BlockPos BLOCK_A = new BlockPos(0, 99, 0);
     private static final BlockPos BLOCK_B = new BlockPos(1, 99, 0);
