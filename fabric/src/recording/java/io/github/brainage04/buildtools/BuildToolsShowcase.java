@@ -45,6 +45,7 @@ public final class BuildToolsShowcase {
     private static final int TYPED_TICKS = 14;
     private static final int RESULT_TICKS = 3;
     private static final int PILLAR_HEIGHT = 3;
+    private static final double EYE_HEIGHT = 1.62D;
     private static final float NORTH = 180.0F;
     private static final float LOOK_DOWN = 15.0F;
 
@@ -174,6 +175,8 @@ public final class BuildToolsShowcase {
                     this.checkClipboard(text(this.near));
                     this.checkBlock(this.near, true);
                     this.rest(READ_TICKS);
+                    ClientGameTestPlayerActions.turnTowards(
+                            this.context, this.farSpot.add(0.0D, EYE_HEIGHT, 0.0D), TURN_TICKS);
                     ClientGameTestPlayerActions.walkTo(this.context, this.farSpot, 0.4D);
                     this.clickBlock(this.far, InputConstants.MOUSE_BUTTON_RIGHT);
                     this.checkClipboard(this.range());
@@ -187,9 +190,12 @@ public final class BuildToolsShowcase {
                 () -> {
                     this.context.setScreen(() -> new ChatScreen("", false));
                     this.rest(SCENE_START_TICKS);
-                    this.context.getInput().holdControl();
-                    this.context.getInput().pressKey(InputConstants.KEY_V);
-                    this.context.getInput().releaseControl();
+                    // The GameTest's key presses carry no Ctrl, so the clipboard's text goes in here.
+                    this.context
+                            .getInput()
+                            .typeChars(
+                                    this.context.computeOnClient(
+                                            client -> client.keyboardHandler.getClipboard()));
                     this.rest(TYPED_TICKS);
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                     ClientGameTestCommands.awaitChat(this.context, this.range());
@@ -218,9 +224,7 @@ public final class BuildToolsShowcase {
                     this.place(player, this.nearSpot);
                 },
                 () -> {
-                    this.context
-                            .getInput()
-                            .pressKey(options -> options.keyHotbarSlots[HAND_SLOT]);
+                    this.context.getInput().pressKey(options -> options.keyHotbarSlots[HAND_SLOT]);
                     this.rest(SCENE_START_TICKS);
                     ClientGameTestPlayerActions.click(
                             this.context, options -> BuildTools.TOGGLE_WAND_MODE);
@@ -236,9 +240,7 @@ public final class BuildToolsShowcase {
                 "In wand mode every other item still works as usual",
                 player -> this.place(player, this.nearSpot),
                 () -> {
-                    this.context
-                            .getInput()
-                            .pressKey(options -> options.keyHotbarSlots[BRICK_SLOT]);
+                    this.context.getInput().pressKey(options -> options.keyHotbarSlots[BRICK_SLOT]);
                     this.rest(SCENE_START_TICKS);
                     this.clickBlock(this.near, InputConstants.MOUSE_BUTTON_RIGHT);
                     this.checkClipboard(text(this.nearTop));
@@ -255,8 +257,7 @@ public final class BuildToolsShowcase {
     }
 
     private void clickBlock(final BlockPos pos, final int button) {
-        ClientGameTestPlayerActions.turnTowards(
-                this.context, Vec3.atCenterOf(pos), TURN_TICKS);
+        ClientGameTestPlayerActions.turnTowards(this.context, Vec3.atCenterOf(pos), TURN_TICKS);
         ClientGameTestPlayerActions.requireLookingAtBlock(this.context, pos);
         ClientGameTestPlayerActions.clickMouse(this.context, button);
         this.context.waitTicks(RESULT_TICKS);
