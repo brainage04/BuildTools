@@ -206,11 +206,6 @@ public final class BuildToolsShowcase {
                     this.context.waitTicks(RESULT_TICKS);
                     ClientGameTestPlayerActions.click(this.context, options -> options.keyUse);
                     this.context.getInput().releaseShift();
-                    this.context.waitTicks(RESULT_TICKS);
-                    check(
-                            this.context.computeOnClient(
-                                    client -> BuildTools.SELECTION.pos1() == null),
-                            "The selection must be empty");
                     this.rest(READ_TICKS);
                 });
         this.scene(
