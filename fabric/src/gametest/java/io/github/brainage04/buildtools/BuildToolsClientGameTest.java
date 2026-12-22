@@ -21,7 +21,6 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(final ClientGameTestContext context) {
-        BuildToolsShowcase.run(context);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             singleplayer.getServer().runCommand("gamemode creative @a");
             singleplayer.getServer().runCommand("forceload add 0 0");
@@ -90,6 +89,8 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
         }
+        // The recording starts when the film joins its server.
+        BuildToolsShowcase.run(context);
     }
 
     /** A mistyped category key once showed its raw translation key in the controls screen. */

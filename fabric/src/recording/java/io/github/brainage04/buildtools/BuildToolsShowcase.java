@@ -190,7 +190,8 @@ public final class BuildToolsShowcase {
                 () -> {
                     this.context.setScreen(() -> new ChatScreen("", false));
                     this.rest(SCENE_START_TICKS);
-                    // The GameTest's key presses carry no Ctrl, so the clipboard's text goes in here.
+                    // The GameTest's key presses carry no Ctrl, so the clipboard's text goes in
+                    // here.
                     this.context
                             .getInput()
                             .typeChars(
