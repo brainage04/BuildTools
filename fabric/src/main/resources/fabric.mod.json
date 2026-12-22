@@ -7,6 +7,10 @@
   "authors": [
     "brainage04"
   ],
+  "contact": {
+    "homepage": "https://github.com/brainage04/BuildTools",
+    "sources": "https://github.com/brainage04/BuildTools"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {

@@ -25,9 +25,11 @@ import org.junit.jupiter.api.Test;
  * key in the controls screen.
  */
 final class LangCompletenessTest {
-    private static final Path SOURCE_ROOT = Path.of("src", "main", "java");
+    private static final Path REPOSITORY = Path.of("..");
+    private static final List<Path> SOURCE_ROOTS = List.of(
+            REPOSITORY.resolve("common/src/main/java"), REPOSITORY.resolve("fabric/src/main/java"));
     private static final Path LANG_FILE =
-            Path.of("src", "main", "resources", "assets", "buildtools", "lang", "en_us.json");
+            REPOSITORY.resolve("common/src/main/resources/assets/buildtools/lang/en_us.json");
     private static final String CATEGORY_PREFIX = "key.category.";
     private static final String MISSPELLED_CATEGORY_PREFIX = "key.categories.";
 
@@ -68,7 +70,7 @@ final class LangCompletenessTest {
         missing.removeAll(translated);
         assertTrue(
                 missing.isEmpty(),
-                () -> "keys used in " + SOURCE_ROOT + " but absent from " + LANG_FILE + ": " + missing);
+                () -> "keys used in " + SOURCE_ROOTS + " but absent from " + LANG_FILE + ": " + missing);
     }
 
     @Test
@@ -91,11 +93,13 @@ final class LangCompletenessTest {
 
     private static Map<String, String> readSources() throws IOException {
         final Map<String, String> sources = new HashMap<>();
-        try (Stream<Path> paths = Files.walk(SOURCE_ROOT)) {
-            for (final Path path : (Iterable<Path>) paths.filter(p -> p.toString().endsWith(".java"))::iterator) {
-                sources.put(
-                        SOURCE_ROOT.relativize(path).toString(),
-                        stripComments(Files.readString(path, StandardCharsets.UTF_8)));
+        for (final Path root : SOURCE_ROOTS) {
+            try (Stream<Path> paths = Files.walk(root)) {
+                for (final Path path : (Iterable<Path>) paths.filter(p -> p.toString().endsWith(".java"))::iterator) {
+                    sources.put(
+                            root.relativize(path).toString(),
+                            stripComments(Files.readString(path, StandardCharsets.UTF_8)));
+                }
             }
         }
         return sources;
