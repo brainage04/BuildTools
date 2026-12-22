@@ -9,7 +9,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -37,6 +40,7 @@ public final class BuildToolsNeoForgeClientGameTest {
     private static final int TIMEOUT_SECONDS = 30;
     private static final BlockPos BLOCK_A = new BlockPos(0, 99, 0);
     private static final BlockPos CHEST = new BlockPos(1, 99, 0);
+    private static final BlockPos SKY = new BlockPos(0, 120, 0);
 
     private static final AtomicLong TICKS = new AtomicLong();
     private static boolean worldRequested;
@@ -88,6 +92,10 @@ public final class BuildToolsNeoForgeClientGameTest {
             command(client, "setblock 1 99 0 minecraft:chest");
             command(client, "tp @s 0.5 100.0 0.5 0 90");
             waitTicks(WORLD_TICKS);
+            check(
+                    "BuildTools / Toggle Wand Mode / key.keyboard.m"
+                            .equals(ask(client, c -> keyText())),
+                    "the controls screen names the key and its category");
             command(client, "buildtools wand");
             check(
                     WandUtil.isWand(ask(client, c -> c.player.getMainHandItem()), false),
@@ -100,17 +108,38 @@ public final class BuildToolsNeoForgeClientGameTest {
                     ask(client, c -> c.level.getBlockState(BLOCK_A).is(Blocks.STONE)),
                     "a left click leaves the block");
 
+            click(client, ask(client, c -> c.options.keyUse));
+            check("0 99 0".equals(clipboard(client)), "both corners on one block copy that block");
+
             look(client, CHEST);
             click(client, ask(client, c -> c.options.keyUse));
             check("0 99 0 to 1 99 0".equals(clipboard(client)), "a right click copies the range");
             check(ask(client, c -> c.gui.screen() == null), "a right click does not open a chest");
 
+            look(client, SKY);
+            sneak(client, true);
+            click(client, ask(client, c -> c.options.keyUse));
+            sneak(client, false);
+            look(client, CHEST);
+            click(client, ask(client, c -> c.options.keyUse));
+            check("1 99 0".equals(clipboard(client)), "a sneak click in the air cleared Pos 1");
+
             ask(client, c -> c.player.getInventory().removeItemNoUpdate(0));
             click(client, BuildTools.TOGGLE_WAND_MODE);
+            look(client, BLOCK_A);
             click(client, ask(client, c -> c.options.keyAttack));
             check(
-                    "1 99 0".equals(clipboard(client)),
+                    "0 99 0 to 1 99 0".equals(clipboard(client)),
                     "wand mode turns an empty hand into the wand");
+            check(
+                    ask(client, c -> c.level.getBlockState(BLOCK_A).is(Blocks.STONE)),
+                    "an empty hand leaves the block in wand mode");
+
+            ask(client, c -> c.player.getInventory().add(new ItemStack(Items.BREEZE_ROD)));
+            click(client, ask(client, c -> c.options.keyUse));
+            check(
+                    "0 99 0".equals(clipboard(client)),
+                    "wand mode turns a plain breeze rod into the wand");
             LOGGER.info("BUILDTOOLS_NEOFORGE_CLIENT_GAMETEST_PASS");
             client.execute(client::stop);
         } catch (Throwable failure) {
@@ -124,6 +153,25 @@ public final class BuildToolsNeoForgeClientGameTest {
                 client,
                 c -> {
                     c.player.connection.sendCommand(command);
+                    return true;
+                });
+        waitTicks(STEP_TICKS);
+    }
+
+    private static String keyText() {
+        final KeyMapping key = BuildTools.TOGGLE_WAND_MODE;
+        return key.getCategory().label().getString()
+                + " / "
+                + Component.translatable(key.getName()).getString()
+                + " / "
+                + key.getDefaultKey().getName();
+    }
+
+    private static void sneak(final Minecraft client, final boolean down) {
+        ask(
+                client,
+                c -> {
+                    c.options.keyShift.setDown(down);
                     return true;
                 });
         waitTicks(STEP_TICKS);
