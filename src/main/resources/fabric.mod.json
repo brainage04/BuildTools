@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "buildtools",
-  "version": "${meta_version}",
+  "version": "${mod_version}",
   "name": "BuildTools",
   "description": "Client-side building wand: click two blocks to copy their coordinates as \"X1 Y1 Z1 to X2 Y2 Z2\".",
   "authors": [
@@ -15,9 +15,9 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=${lib_fabric_loader}",
-    "minecraft": "~${lib_minecraft}",
-    "java": ">=25",
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
     "fabric-api": "*"
   }
 }
