@@ -1,6 +1,6 @@
 # BuildTools
 
-BuildTools is a client-side Fabric mod for Minecraft 26.3 that copies building coordinates to the clipboard by clicking blocks with a wand.
+BuildTools is a client-side Fabric and NeoForge mod for Minecraft 26.3 that copies building coordinates to the clipboard by clicking blocks with a wand.
 
 ## Features
 
@@ -15,7 +15,7 @@ BuildTools is a client-side Fabric mod for Minecraft 26.3 that copies building c
 
 - Minecraft 26.3
 - Java 25+
-- [Fabric Loader](https://fabricmc.net/use/) 0.19.5+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions))
+- [Fabric Loader](https://fabricmc.net/use/) 0.19.5+ with [Fabric API](https://modrinth.com/mod/fabric-api) ([download the latest release](https://modrinth.com/mod/fabric-api/versions)), or [NeoForge](https://neoforged.net/) 26.3.0.99+
 
 ## Commands/Keybinds
 

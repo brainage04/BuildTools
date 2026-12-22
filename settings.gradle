@@ -40,4 +40,4 @@ if (providers.gradleProperty('useLocalConventions').map { it.toBoolean() }.getOr
 }
 
 rootProject.name = 'BuildTools'
-include 'common', 'fabric'
+include 'common', 'fabric', 'neoforge'
