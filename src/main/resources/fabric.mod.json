@@ -3,7 +3,7 @@
   "id": "buildtools",
   "version": "${mod_version}",
   "name": "BuildTools",
-  "description": "Client-side building wand: click two blocks to copy their coordinates as \"X1 Y1 Z1 to X2 Y2 Z2\".",
+  "description": "Copies the coordinates of blocks you click with a wand to the clipboard",
   "authors": [
     "brainage04"
   ],
