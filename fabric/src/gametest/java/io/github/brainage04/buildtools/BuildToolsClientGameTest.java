@@ -21,6 +21,7 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(final ClientGameTestContext context) {
+        BuildToolsShowcase.run(context);
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             singleplayer.getServer().runCommand("gamemode creative @a");
             singleplayer.getServer().runCommand("forceload add 0 0");
