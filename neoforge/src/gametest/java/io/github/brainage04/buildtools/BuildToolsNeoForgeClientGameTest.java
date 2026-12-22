@@ -50,7 +50,7 @@ public final class BuildToolsNeoForgeClientGameTest {
 
     @SubscribeEvent
     public static void tick(final ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("buildtools.clientGameTest")) {
+        if (!Boolean.getBoolean("minecraftmodconventions.neoForgeClientGameTest")) {
             return;
         }
         TICKS.incrementAndGet();
@@ -140,7 +140,7 @@ public final class BuildToolsNeoForgeClientGameTest {
             check(
                     "0 99 0".equals(clipboard(client)),
                     "wand mode turns a plain breeze rod into the wand");
-            LOGGER.info("BUILDTOOLS_NEOFORGE_CLIENT_GAMETEST_PASS");
+            LOGGER.info("NEOFORGE_CLIENT_GAMETEST_PASS");
             client.execute(client::stop);
         } catch (Throwable failure) {
             LOGGER.error("BUILDTOOLS_NEOFORGE_CLIENT_GAMETEST_FAIL", failure);
