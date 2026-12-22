@@ -20,9 +20,7 @@ public final class SelectionRenderer {
     private final Selection selection;
     private final PoseStack poseStack = new PoseStack();
 
-    /** The corners {@link #boxShape} was built for. */
     private @Nullable BlockPos boxPos1;
-
     private @Nullable BlockPos boxPos2;
     private BlockPos boxOrigin = BlockPos.ZERO;
     private VoxelShape boxShape = Shapes.empty();

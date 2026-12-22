@@ -21,6 +21,16 @@ final class SelectionTest {
     }
 
     @Test
+    void movingACornerOntoTheOtherCopiesOneBlock() {
+        final Selection selection = new Selection();
+        selection.setPos1(new BlockPos(0, 0, 0));
+        selection.setPos2(new BlockPos(5, 5, 5));
+        selection.setPos1(new BlockPos(5, 5, 5));
+
+        assertEquals("5 5 5", selection.clipboardText());
+    }
+
+    @Test
     void storedCornersDoNotFollowAMutableSource() {
         final BlockPos.MutableBlockPos source = new BlockPos.MutableBlockPos(1, 2, 3);
         final Selection selection = new Selection();
@@ -42,5 +52,6 @@ final class SelectionTest {
             selection.setPos2(pos2);
         }
         assertEquals(expected, selection.clipboardText());
+        assertEquals(pos1 != null && pos2 != null, selection.hasBothCorners());
     }
 }
