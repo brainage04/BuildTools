@@ -1,12 +1,11 @@
 package com.brainage04.buildtools.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.brainage04.buildtools.client.wand.WandUtil;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -126,7 +125,11 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
                 context.computeOnClient(client -> client.keyboardHandler.getClipboard());
         if (!expected.equals(actual)) {
             throw new AssertionError(
-                    "Expected the clipboard to hold \"" + expected + "\", but it holds \"" + actual + "\".");
+                    "Expected the clipboard to hold \""
+                            + expected
+                            + "\", but it holds \""
+                            + actual
+                            + "\".");
         }
     }
 
@@ -135,7 +138,9 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
                 context.computeOnClient(client -> client.level.getBlockState(pos).is(Blocks.STONE));
         if (!stone) {
             throw new AssertionError(
-                    "Expected the wand click to leave the block at " + pos.toShortString() + " intact.");
+                    "Expected the wand click to leave the block at "
+                            + pos.toShortString()
+                            + " intact.");
         }
     }
 }

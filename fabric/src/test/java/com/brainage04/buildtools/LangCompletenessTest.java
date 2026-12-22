@@ -26,8 +26,10 @@ import org.junit.jupiter.api.Test;
  */
 final class LangCompletenessTest {
     private static final Path REPOSITORY = Path.of("..");
-    private static final List<Path> SOURCE_ROOTS = List.of(
-            REPOSITORY.resolve("common/src/main/java"), REPOSITORY.resolve("fabric/src/main/java"));
+    private static final List<Path> SOURCE_ROOTS =
+            List.of(
+                    REPOSITORY.resolve("common/src/main/java"),
+                    REPOSITORY.resolve("fabric/src/main/java"));
     private static final Path LANG_FILE =
             REPOSITORY.resolve("common/src/main/resources/assets/buildtools/lang/en_us.json");
     private static final String CATEGORY_PREFIX = "key.category.";
@@ -43,7 +45,8 @@ final class LangCompletenessTest {
     private static final int MAX_CONSTANT_DEPTH = 8;
 
     private static final String KEY_MAPPING_CALL = "new\\s+KeyMapping\\s*\\(";
-    private static final String CATEGORY_CALL = "KeyMapping\\s*\\.\\s*Category\\s*\\.\\s*register\\s*\\(";
+    private static final String CATEGORY_CALL =
+            "KeyMapping\\s*\\.\\s*Category\\s*\\.\\s*register\\s*\\(";
     private static final String TRANSLATABLE_CALL = "Component\\s*\\.\\s*translatable\\s*\\(";
 
     @Test
@@ -70,7 +73,13 @@ final class LangCompletenessTest {
         missing.removeAll(translated);
         assertTrue(
                 missing.isEmpty(),
-                () -> "keys used in " + SOURCE_ROOTS + " but absent from " + LANG_FILE + ": " + missing);
+                () ->
+                        "keys used in "
+                                + SOURCE_ROOTS
+                                + " but absent from "
+                                + LANG_FILE
+                                + ": "
+                                + missing);
     }
 
     @Test
@@ -95,7 +104,9 @@ final class LangCompletenessTest {
         final Map<String, String> sources = new HashMap<>();
         for (final Path root : SOURCE_ROOTS) {
             try (Stream<Path> paths = Files.walk(root)) {
-                for (final Path path : (Iterable<Path>) paths.filter(p -> p.toString().endsWith(".java"))::iterator) {
+                for (final Path path :
+                        (Iterable<Path>)
+                                paths.filter(p -> p.toString().endsWith(".java"))::iterator) {
                     sources.put(
                             root.relativize(path).toString(),
                             stripComments(Files.readString(path, StandardCharsets.UTF_8)));
@@ -140,7 +151,8 @@ final class LangCompletenessTest {
             } else if (depth < MAX_CONSTANT_DEPTH
                     && identifier.matches()
                     && constants.containsKey(identifier.group(1))) {
-                value.append(resolve(constants.get(identifier.group(1)), constants, where, depth + 1));
+                value.append(
+                        resolve(constants.get(identifier.group(1)), constants, where, depth + 1));
             } else {
                 throw new AssertionError(
                         "cannot statically resolve translation key expression '"
@@ -154,7 +166,9 @@ final class LangCompletenessTest {
     }
 
     private static String categoryKey(
-            final String identifierExpression, final Map<String, String> constants, final String file) {
+            final String identifierExpression,
+            final Map<String, String> constants,
+            final String file) {
         final Matcher call = IDENTIFIER_CALL.matcher(identifierExpression);
         if (!call.find()) {
             throw new AssertionError(
@@ -164,8 +178,7 @@ final class LangCompletenessTest {
                             + identifierExpression.trim());
         }
         final List<String> args =
-                splitTopLevel(
-                        balancedArguments(identifierExpression, call.end() - 1), ',');
+                splitTopLevel(balancedArguments(identifierExpression, call.end() - 1), ',');
         if (args.size() != 2) {
             throw new AssertionError("fromNamespaceAndPath needs 2 arguments in " + file);
         }
@@ -175,7 +188,9 @@ final class LangCompletenessTest {
                 + resolve(args.get(1), constants, file);
     }
 
-    /** Argument lists of every call matching {@code callRegex} (which ends at the opening paren). */
+    /**
+     * Argument lists of every call matching {@code callRegex} (which ends at the opening paren).
+     */
     private static List<List<String>> callArguments(final String code, final String callRegex) {
         final List<List<String>> calls = new ArrayList<>();
         final Matcher matcher = Pattern.compile(callRegex).matcher(code);
