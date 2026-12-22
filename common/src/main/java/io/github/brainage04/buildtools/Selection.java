@@ -1,31 +1,24 @@
-package com.brainage04.buildtools.client.selection;
+package io.github.brainage04.buildtools;
 
 import net.minecraft.core.BlockPos;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /** The two corner blocks the wand has picked, and the clipboard text they produce. */
 public final class Selection {
-    private static final String RANGE_SEPARATOR = " to ";
-
     private @Nullable BlockPos pos1;
     private @Nullable BlockPos pos2;
-    private int version;
 
-    public void setPos1(final @NotNull BlockPos pos) {
+    public void setPos1(final BlockPos pos) {
         this.pos1 = pos.immutable();
-        this.version++;
     }
 
-    public void setPos2(final @NotNull BlockPos pos) {
+    public void setPos2(final BlockPos pos) {
         this.pos2 = pos.immutable();
-        this.version++;
     }
 
     public void clear() {
         this.pos1 = null;
         this.pos2 = null;
-        this.version++;
     }
 
     public @Nullable BlockPos pos1() {
@@ -36,17 +29,8 @@ public final class Selection {
         return this.pos2;
     }
 
-    public boolean isEmpty() {
-        return this.pos1 == null && this.pos2 == null;
-    }
-
     public boolean hasBothCorners() {
         return this.pos1 != null && this.pos2 != null;
-    }
-
-    /** Changes on every mutation so renderers can cache what they derive from the corners. */
-    public int version() {
-        return this.version;
     }
 
     /**
@@ -61,10 +45,10 @@ public final class Selection {
         if (this.pos2 == null || this.pos1.equals(this.pos2)) {
             return formatBlock(this.pos1);
         }
-        return formatBlock(this.pos1) + RANGE_SEPARATOR + formatBlock(this.pos2);
+        return formatBlock(this.pos1) + " to " + formatBlock(this.pos2);
     }
 
-    public static @NotNull String formatBlock(final @NotNull BlockPos pos) {
+    private static String formatBlock(final BlockPos pos) {
         return pos.getX() + " " + pos.getY() + " " + pos.getZ();
     }
 }

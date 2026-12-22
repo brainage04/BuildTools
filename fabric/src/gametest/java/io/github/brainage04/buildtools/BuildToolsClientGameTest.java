@@ -1,12 +1,12 @@
-package com.brainage04.buildtools.client;
+package io.github.brainage04.buildtools;
 
-import com.brainage04.buildtools.client.wand.WandUtil;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -91,16 +91,23 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** A mistyped category key once showed its raw translation key in the controls screen. */
     private static void assertDefaultKey(final ClientGameTestContext context) {
-        final String key =
+        final String shown =
                 context.computeOnClient(
-                        client ->
-                                KeyMapping.get("key.buildtools.toggle_wand_mode")
-                                        .getDefaultKey()
-                                        .getName());
-        if (!"key.keyboard.m".equals(key)) {
+                        client -> {
+                            final KeyMapping key = BuildTools.TOGGLE_WAND_MODE;
+                            return key.getCategory().label().getString()
+                                    + " / "
+                                    + Component.translatable(key.getName()).getString()
+                                    + " / "
+                                    + key.getDefaultKey().getName();
+                        });
+        if (!"BuildTools / Toggle Wand Mode / key.keyboard.m".equals(shown)) {
             throw new AssertionError(
-                    "Expected the Toggle Wand Mode default key to be M, but it is " + key + ".");
+                    "Expected Toggle Wand Mode on M under BuildTools in the controls, but found "
+                            + shown
+                            + ".");
         }
     }
 

@@ -16,7 +16,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.brainage04.buildtools.client.BuildToolsClient"
+      "io.github.brainage04.buildtools.fabric.BuildToolsFabric"
     ]
   },
   "depends": {
