@@ -29,3 +29,4 @@ BuildTools is a client-side Fabric mod for Minecraft 26.3 that copies building c
 - [Releases](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/RELEASE.md)
 - [Modrinth publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/MODRINTH.md)
 - [CurseForge publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/CURSEFORGE.md)
+- [Icon](docs/icon/README.md) - artwork source and credits
