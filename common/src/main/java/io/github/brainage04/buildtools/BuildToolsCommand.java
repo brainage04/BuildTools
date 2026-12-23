@@ -5,6 +5,12 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
 /** Registers {@code /buildtools wand|clear|mode}. */
 public final class BuildToolsCommand {
+    /** The subcommands that chat click actions run too. */
+    public static final String COPY = "copy";
+
+    public static final String UNDO = "undo";
+    public static final String CLEAR = "clear";
+
     private BuildToolsCommand() {}
 
     /** The slash command that runs the subcommand, as a chat click action sends it. */
@@ -17,10 +23,10 @@ public final class BuildToolsCommand {
                 LiteralArgumentBuilder.<S>literal(BuildTools.MOD_ID)
                         .then(action("wand", BuildTools.WAND::giveWand))
                         .then(action("deselect", BuildTools.WAND::clearSelection))
-                        .then(action("copy", BuildTools.FEEDBACK::copyAll))
+                        .then(action(COPY, BuildTools.FEEDBACK::copyAll))
                         .then(action("list", BuildTools.FEEDBACK::list))
-                        .then(action("undo", BuildTools.FEEDBACK::undo))
-                        .then(action("clear", BuildTools.FEEDBACK::clear))
+                        .then(action(UNDO, BuildTools.FEEDBACK::undo))
+                        .then(action(CLEAR, BuildTools.FEEDBACK::clear))
                         .then(action("mode", BuildTools.WAND::toggleWandMode)));
     }
 
