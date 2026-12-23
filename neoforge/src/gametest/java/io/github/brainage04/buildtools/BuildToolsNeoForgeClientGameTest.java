@@ -50,7 +50,7 @@ public final class BuildToolsNeoForgeClientGameTest {
 
     @SubscribeEvent
     public static void tick(final ClientTickEvent.Post event) {
-        if (!Boolean.getBoolean("buildtools.clientGameTest")) {
+        if (!Boolean.getBoolean("minecraftmodconventions.neoForgeClientGameTest")) {
             return;
         }
         TICKS.incrementAndGet();
@@ -154,7 +154,7 @@ public final class BuildToolsNeoForgeClientGameTest {
                         }
                     },
                     BLOCK_A);
-            LOGGER.info("BUILDTOOLS_NEOFORGE_CLIENT_GAMETEST_PASS");
+            LOGGER.info("NEOFORGE_CLIENT_GAMETEST_PASS");
             client.execute(client::stop);
         } catch (Throwable failure) {
             LOGGER.error("BUILDTOOLS_NEOFORGE_CLIENT_GAMETEST_FAIL", failure);

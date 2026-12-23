@@ -5,4 +5,5 @@ plugins {
 multiLoaderModConventions {
 	// Client-only mod: NeoForge GameTests run on a dedicated server, where this mod does nothing.
 	neoForgeGameTests = false
+	neoForgeClientGameTest = true
 }
