@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 final class FeedbackSessionBurstTest {
     private final AtomicLong clientTick = new AtomicLong();
     private final FeedbackClipboard clipboard = new FeedbackClipboard();
-    private final FeedbackSession session = new FeedbackSession(this.clipboard, this.clientTick::get);
+    private final FeedbackSession session =
+            new FeedbackSession(this.clipboard, this.clientTick::get);
 
     @Test
     void aPartInTheSameBurstIsMergedAndNeverSentToTheServer() {
