@@ -14,9 +14,9 @@ import org.jetbrains.annotations.Nullable;
  * <p>BrainageCombatCompanion splits a message longer than {@link SharedConstants#MAX_CHAT_LENGTH}
  * into several chat messages and sends them in one loop. The splitter ends a part at the last space
  * within the limit and drops that space, or ends it at the limit when no space precedes it, and it
- * adds no marker. A message that arrives within {@link #BURST_WINDOW_NANOS} of the last part of an
- * entry is the next part of that entry, because a person cannot send two chat messages that fast:
- * Enter closes the chat screen.
+ * adds no marker. A message in the same client tick as the last part of an entry is the next part
+ * of that entry, because a person cannot send two chat messages that fast: Enter closes the chat
+ * screen.
  */
 public final class FeedbackSession {
     /** The chat message that skips the pending prompt. */
