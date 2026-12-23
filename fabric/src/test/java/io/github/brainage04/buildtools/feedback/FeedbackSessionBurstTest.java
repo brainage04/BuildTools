@@ -3,7 +3,7 @@ package io.github.brainage04.buildtools.feedback;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-import io.github.brainage04.buildtools.feedback.FeedbackSession.Outcome;
+import io.github.brainage04.buildtools.feedback.FeedbackSession.EnumOutcome;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.SharedConstants;
@@ -19,8 +19,8 @@ final class FeedbackSessionBurstTest {
     void aPartInTheSameBurstIsMergedAndNeverSentToTheServer() {
         this.session.prompt("1 2 3");
 
-        assertEquals(Outcome.ADDED, this.session.submit("first part"));
-        assertEquals(Outcome.CONTINUED, this.session.submit("second part"));
+        assertEquals(EnumOutcome.ADDED, this.session.submit("first part"));
+        assertEquals(EnumOutcome.CONTINUED, this.session.submit("second part"));
 
         assertEquals(List.of("- 1 2 3: first part second part"), this.clipboard.entries());
         assertEquals("first part second part", this.session.lastFeedback());
@@ -32,7 +32,7 @@ final class FeedbackSessionBurstTest {
         this.session.submit("first part");
         this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS + 1);
 
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("a message typed later"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("a message typed later"));
 
         assertEquals(List.of("- 1 2 3: first part"), this.clipboard.entries());
         assertNull(this.session.lastFeedback());
@@ -44,7 +44,7 @@ final class FeedbackSessionBurstTest {
         this.session.submit("first part");
         this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS);
 
-        assertEquals(Outcome.CONTINUED, this.session.submit("second part"));
+        assertEquals(EnumOutcome.CONTINUED, this.session.submit("second part"));
     }
 
     @Test
@@ -53,11 +53,11 @@ final class FeedbackSessionBurstTest {
         this.session.submit("one");
         final long step = FeedbackSession.BURST_WINDOW_NANOS - 1;
         this.nanos.addAndGet(step);
-        assertEquals(Outcome.CONTINUED, this.session.submit("two"));
+        assertEquals(EnumOutcome.CONTINUED, this.session.submit("two"));
         this.nanos.addAndGet(step);
-        assertEquals(Outcome.CONTINUED, this.session.submit("three"));
+        assertEquals(EnumOutcome.CONTINUED, this.session.submit("three"));
         this.nanos.addAndGet(step);
-        assertEquals(Outcome.CONTINUED, this.session.submit("four"));
+        assertEquals(EnumOutcome.CONTINUED, this.session.submit("four"));
 
         assertEquals(List.of("- 1 2 3: one two three four"), this.clipboard.entries());
     }
@@ -90,9 +90,9 @@ final class FeedbackSessionBurstTest {
         this.session.prompt("1 2 3");
         this.session.submit("one");
         this.session.prompt("4 5 6");
-        assertEquals(Outcome.CANCELLED, this.session.submit("cancel"));
+        assertEquals(EnumOutcome.CANCELLED, this.session.submit("cancel"));
 
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("hello"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("hello"));
 
         assertEquals(List.of("- 1 2 3: one"), this.clipboard.entries());
     }
@@ -103,7 +103,7 @@ final class FeedbackSessionBurstTest {
         this.session.submit("one");
         this.session.prompt("4 5 6");
 
-        assertEquals(Outcome.ADDED, this.session.submit("two"));
+        assertEquals(EnumOutcome.ADDED, this.session.submit("two"));
 
         assertEquals(List.of("- 1 2 3: one", "- 4 5 6: two"), this.clipboard.entries());
     }
@@ -114,6 +114,6 @@ final class FeedbackSessionBurstTest {
         this.session.submit("one");
         this.session.cancel();
 
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("two"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("two"));
     }
 }

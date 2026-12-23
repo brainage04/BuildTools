@@ -3,7 +3,7 @@ package io.github.brainage04.buildtools.feedback;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.brainage04.buildtools.feedback.FeedbackSession.Outcome;
+import io.github.brainage04.buildtools.feedback.FeedbackSession.EnumOutcome;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -66,10 +66,10 @@ final class FeedbackSplitMergeTest {
         final FeedbackSession session = new FeedbackSession(clipboard);
         session.prompt(COORDS);
 
-        assertEquals(Outcome.ADDED, session.submit(testCase.chunks().getFirst()));
+        assertEquals(EnumOutcome.ADDED, session.submit(testCase.chunks().getFirst()));
         for (final String chunk : testCase.chunks().subList(1, testCase.chunks().size())) {
             assertEquals(
-                    Outcome.CONTINUED,
+                    EnumOutcome.CONTINUED,
                     session.submit(chunk),
                     "a later part must not reach the server as chat");
         }

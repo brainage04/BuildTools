@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.github.brainage04.buildtools.feedback.FeedbackSession.Outcome;
+import io.github.brainage04.buildtools.feedback.FeedbackSession.EnumOutcome;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ final class FeedbackSessionTest {
 
     @Test
     void messageWithoutAPendingPromptIsOrdinaryChat() {
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("hello server"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("hello server"));
 
         assertTrue(this.clipboard.isEmpty());
         assertFalse(this.session.hasPending());
@@ -29,13 +29,13 @@ final class FeedbackSessionTest {
         assertTrue(this.session.hasPending());
         assertEquals("1 2 3", this.session.pendingCoords());
 
-        assertEquals(Outcome.ADDED, this.session.submit("  the wall is crooked  "));
+        assertEquals(EnumOutcome.ADDED, this.session.submit("  the wall is crooked  "));
 
         assertEquals(List.of("- 1 2 3: the wall is crooked"), this.clipboard.entries());
         assertFalse(this.session.hasPending());
         assertNull(this.session.pendingCoords());
         this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS + 1);
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("next message is ordinary chat"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("next message is ordinary chat"));
         assertEquals(1, this.clipboard.size());
     }
 
@@ -44,7 +44,7 @@ final class FeedbackSessionTest {
         for (final String word : List.of("cancel", "CANCEL", "Cancel", "  cancel  ")) {
             this.session.prompt("1 2 3");
 
-            assertEquals(Outcome.CANCELLED, this.session.submit(word), word);
+            assertEquals(EnumOutcome.CANCELLED, this.session.submit(word), word);
 
             assertFalse(this.session.hasPending(), word);
         }
@@ -55,7 +55,7 @@ final class FeedbackSessionTest {
     void cancelInsideAFeedbackSentenceIsFeedback() {
         this.session.prompt("1 2 3");
 
-        assertEquals(Outcome.ADDED, this.session.submit("cancel the second window"));
+        assertEquals(EnumOutcome.ADDED, this.session.submit("cancel the second window"));
 
         assertEquals(List.of("- 1 2 3: cancel the second window"), this.clipboard.entries());
     }
@@ -66,7 +66,7 @@ final class FeedbackSessionTest {
         this.session.prompt("1 2 3 to 4 5 6");
 
         assertEquals("1 2 3 to 4 5 6", this.session.pendingCoords());
-        assertEquals(Outcome.ADDED, this.session.submit("range note"));
+        assertEquals(EnumOutcome.ADDED, this.session.submit("range note"));
 
         assertEquals(List.of("- 1 2 3 to 4 5 6: range note"), this.clipboard.entries());
     }
@@ -79,7 +79,7 @@ final class FeedbackSessionTest {
 
         assertTrue(this.session.cancel());
         assertFalse(this.session.hasPending());
-        assertEquals(Outcome.NOT_PENDING, this.session.submit("hello"));
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("hello"));
     }
 
     @Test

@@ -28,7 +28,7 @@ public final class FeedbackSession {
             TimeUnit.MILLISECONDS.toNanos(SharedConstants.MILLIS_PER_TICK);
 
     /** What a chat message did to the session. */
-    public enum Outcome {
+    public enum EnumOutcome {
         /** No prompt was pending, so the message is ordinary chat. */
         NOT_PENDING,
         /** The prompt was pending and the message skipped it. */
@@ -82,32 +82,32 @@ public final class FeedbackSession {
         return wasPending;
     }
 
-    /** The feedback of the entry the last {@link Outcome#ADDED} or {@link Outcome#CONTINUED} made. */
+    /** The feedback of the entry the last {@link EnumOutcome#ADDED} or {@link EnumOutcome#CONTINUED} made. */
     public @Nullable String lastFeedback() {
         return this.entryFeedback;
     }
 
     /** Feeds a chat message to the pending prompt. */
-    public Outcome submit(final String message) {
+    public EnumOutcome submit(final String message) {
         final long now = this.nanoClock.getAsLong();
         final String coords = this.pendingCoords;
         if (coords == null) {
             return this.continueEntry(message.strip(), now)
-                    ? Outcome.CONTINUED
-                    : Outcome.NOT_PENDING;
+                    ? EnumOutcome.CONTINUED
+                    : EnumOutcome.NOT_PENDING;
         }
         this.pendingCoords = null;
         final String feedback = message.strip();
         if (CANCEL_WORD.equalsIgnoreCase(feedback)) {
             this.entryFeedback = null;
-            return Outcome.CANCELLED;
+            return EnumOutcome.CANCELLED;
         }
         this.clipboard.add(FeedbackClipboard.formatEntry(coords, feedback));
         this.entryCoords = coords;
         this.entryFeedback = feedback;
         this.entryLastPart = feedback;
         this.entryLastPartNanos = now;
-        return Outcome.ADDED;
+        return EnumOutcome.ADDED;
     }
 
     /** Appends the part to the last entry when it follows the previous part within one burst. */
