@@ -51,8 +51,7 @@ final class FeedbackSteps {
     /** Needs the wand in the player's hand. */
     static void run(final IClient client, final BlockPos block) {
         final FeedbackSteps steps = new FeedbackSteps(client);
-        final String entry =
-                "- " + block.getX() + " " + block.getY() + " " + block.getZ() + ": ";
+        final String entry = "- " + block.getX() + " " + block.getY() + " " + block.getZ() + ": ";
         steps.command("deselect");
         steps.command("clear");
 
@@ -73,9 +72,7 @@ final class FeedbackSteps {
                 "no part of a split answer reaches the server");
         check(whole.equals(steps.history().getLast()), "the history keeps the split answer whole");
 
-        check(
-                NOTE_START.equals(steps.typeAndTab()),
-                "without a prompt Tab completes no feedback");
+        check(NOTE_START.equals(steps.typeAndTab()), "without a prompt Tab completes no feedback");
         steps.select(block);
         final String completed = steps.typeAndTab();
         check(NOTE.equals(completed), "Tab completes earlier feedback, but gave " + completed);

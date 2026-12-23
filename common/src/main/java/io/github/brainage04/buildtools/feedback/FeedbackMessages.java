@@ -79,8 +79,7 @@ public enum FeedbackMessages {
     }
 
     public static Component cleared(final int removed) {
-        return Component.literal(
-                        "Cleared " + plural(removed, "feedback entry", "feedback entries"))
+        return Component.literal("Cleared " + plural(removed, "feedback entry", "feedback entries"))
                 .withStyle(ChatFormatting.YELLOW);
     }
 
@@ -109,8 +108,7 @@ public enum FeedbackMessages {
                                                 new HoverEvent.ShowText(Component.literal(hover))));
     }
 
-    private static String plural(
-            final int count, final String one, final String many) {
+    private static String plural(final int count, final String one, final String many) {
         return count + " " + (count == 1 ? one : many);
     }
 }

@@ -13,11 +13,11 @@ import org.jetbrains.annotations.Nullable;
  * both cases the prompt is disarmed. Arming again replaces the pending coordinates.
  *
  * <p>BrainageCombatCompanion splits a message longer than {@link SharedConstants#MAX_CHAT_LENGTH}
- * into several chat messages and sends them in one loop. The splitter ends a part at the last
- * space within the limit and drops that space, or ends it at the limit when no space precedes it,
- * and it adds no marker. A message that arrives within {@link #BURST_WINDOW_NANOS} of the last
- * part of an entry is the next part of that entry, because a person cannot send two chat messages
- * that fast: Enter closes the chat screen.
+ * into several chat messages and sends them in one loop. The splitter ends a part at the last space
+ * within the limit and drops that space, or ends it at the limit when no space precedes it, and it
+ * adds no marker. A message that arrives within {@link #BURST_WINDOW_NANOS} of the last part of an
+ * entry is the next part of that entry, because a person cannot send two chat messages that fast:
+ * Enter closes the chat screen.
  */
 public final class FeedbackSession {
     /** The chat message that skips the pending prompt. */
@@ -51,8 +51,7 @@ public final class FeedbackSession {
         this(clipboard, System::nanoTime);
     }
 
-    public FeedbackSession(
-            final FeedbackClipboard clipboard, final LongSupplier nanoClock) {
+    public FeedbackSession(final FeedbackClipboard clipboard, final LongSupplier nanoClock) {
         this.clipboard = clipboard;
         this.nanoClock = nanoClock;
     }
@@ -82,7 +81,10 @@ public final class FeedbackSession {
         return wasPending;
     }
 
-    /** The feedback of the entry the last {@link EnumOutcome#ADDED} or {@link EnumOutcome#CONTINUED} made. */
+    /**
+     * The feedback of the entry the last {@link EnumOutcome#ADDED} or {@link EnumOutcome#CONTINUED}
+     * made.
+     */
     public @Nullable String lastFeedback() {
         return this.entryFeedback;
     }

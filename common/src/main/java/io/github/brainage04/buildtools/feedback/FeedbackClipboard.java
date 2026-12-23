@@ -12,8 +12,7 @@ public final class FeedbackClipboard {
     private final List<String> entries = new ArrayList<>();
 
     /** Formats one entry as {@code "- <coords>: <feedback>"}. */
-    public static String formatEntry(
-            final String coords, final String feedback) {
+    public static String formatEntry(final String coords, final String feedback) {
         return "- " + coords + ": " + feedback;
     }
 

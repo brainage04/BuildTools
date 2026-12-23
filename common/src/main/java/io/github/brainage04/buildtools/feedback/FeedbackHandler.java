@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component;
 public final class FeedbackHandler {
     private static final String FEEDBACK_HISTORY_FILE = "feedback-history.txt";
 
-
     private final FeedbackSession session = new FeedbackSession(new FeedbackClipboard());
     private FeedbackHistory history;
 

@@ -36,7 +36,10 @@ public final class FeedbackHistory {
     /** Typing less than this offers nothing: one letter matches almost every entry. */
     public static final int MIN_TYPED_LENGTH = 2;
 
-    /** How much of an earlier text one completion adds after the typed part, to keep the list narrow. */
+    /**
+     * How much of an earlier text one completion adds after the typed part, to keep the list
+     * narrow.
+     */
     public static final int MAX_CONTINUATION_LENGTH = 48;
 
     private static final Logger LOGGER = LogManager.getLogger(FeedbackHistory.class);
@@ -130,9 +133,7 @@ public final class FeedbackHistory {
             }
             candidates.add(
                     new Candidate(
-                            at == 0 ? 0 : 1,
-                            stat,
-                            lastWord + continuation(stat.text, typedEnd)));
+                            at == 0 ? 0 : 1, stat, lastWord + continuation(stat.text, typedEnd)));
         }
         candidates.sort(RANKING);
         final List<Completion> completions = new ArrayList<>(MAX_COMPLETIONS);

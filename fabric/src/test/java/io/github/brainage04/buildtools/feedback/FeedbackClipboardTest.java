@@ -11,8 +11,7 @@ import org.junit.jupiter.api.Test;
 final class FeedbackClipboardTest {
     @Test
     void entryIsFormattedAsDashCoordsColonFeedback() {
-        assertEquals(
-                "- 1 2 3: too tall", FeedbackClipboard.formatEntry("1 2 3", "too tall"));
+        assertEquals("- 1 2 3: too tall", FeedbackClipboard.formatEntry("1 2 3", "too tall"));
         assertEquals(
                 "- 0 99 0 to 1 99 0: wrong block",
                 FeedbackClipboard.formatEntry("0 99 0 to 1 99 0", "wrong block"));

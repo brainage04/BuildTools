@@ -1,10 +1,10 @@
 package io.github.brainage04.buildtools.mixin;
 
-import io.github.brainage04.buildtools.BuildTools;
-import io.github.brainage04.buildtools.feedback.FeedbackHistory;
 import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
+import io.github.brainage04.buildtools.BuildTools;
+import io.github.brainage04.buildtools.feedback.FeedbackHistory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -57,7 +57,8 @@ abstract class CommandSuggestionsMixin {
         if (completions.isEmpty()) {
             return;
         }
-        final StringRange range = new StringRange(completions.getFirst().replaceFrom(), typed.length());
+        final StringRange range =
+                new StringRange(completions.getFirst().replaceFrom(), typed.length());
         final List<Suggestion> suggestions = new ArrayList<>(completions.size());
         for (final FeedbackHistory.Completion completion : completions) {
             suggestions.add(new Suggestion(range, completion.text()));

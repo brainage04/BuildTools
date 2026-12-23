@@ -74,8 +74,7 @@ final class FeedbackHistoryTest {
     void matchesIgnoringCaseAndKeepsTheTypedLastWord() {
         this.history.record("I would round the bottom");
 
-        assertEquals(
-                List.of("RoUnd the bottom"), texts(this.history.completions("i WOULD RoU")));
+        assertEquals(List.of("RoUnd the bottom"), texts(this.history.completions("i WOULD RoU")));
     }
 
     @Test
@@ -84,8 +83,7 @@ final class FeedbackHistoryTest {
         this.history.record("round it");
         this.history.record("round the top");
 
-        assertEquals(
-                List.of("round it", "round the top"), texts(this.history.completions("ro")));
+        assertEquals(List.of("round it", "round the top"), texts(this.history.completions("ro")));
     }
 
     @Test
@@ -159,7 +157,8 @@ final class FeedbackHistoryTest {
 
         assertEquals(FeedbackHistory.MAX_ENTRIES, loaded.size());
         assertEquals(
-                lines.subList(5, lines.size()), Files.readAllLines(this.file, StandardCharsets.UTF_8));
+                lines.subList(5, lines.size()),
+                Files.readAllLines(this.file, StandardCharsets.UTF_8));
         loaded.record("one more");
         assertEquals(FeedbackHistory.MAX_ENTRIES, loaded.size());
     }
