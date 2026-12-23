@@ -24,6 +24,7 @@ public final class BuildTools {
     private BuildTools() {}
 
     public static void tick() {
+        FEEDBACK.tick();
         while (TOGGLE_WAND_MODE.consumeClick()) {
             WAND.toggleWandMode();
         }

@@ -24,7 +24,7 @@ import org.apache.logging.log4j.Logger;
  * The oldest lines are dropped past {@link #MAX_ENTRIES}.
  */
 public final class FeedbackHistory {
-    /** The most feedback texts kept; the rewrite on each change stays under a millisecond. */
+    /** The most feedback texts kept: each change rewrites the file. */
     public static final int MAX_ENTRIES = 1000;
 
     /**

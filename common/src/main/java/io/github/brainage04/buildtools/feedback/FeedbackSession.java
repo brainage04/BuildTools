@@ -1,6 +1,5 @@
 package io.github.brainage04.buildtools.feedback;
 
-import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 import net.minecraft.SharedConstants;
 import org.jetbrains.annotations.Nullable;
@@ -23,10 +22,6 @@ public final class FeedbackSession {
     /** The chat message that skips the pending prompt. */
     public static final String CANCEL_WORD = "cancel";
 
-    /** The longest gap between two parts of one split message: a single client tick. */
-    public static final long BURST_WINDOW_NANOS =
-            TimeUnit.MILLISECONDS.toNanos(SharedConstants.MILLIS_PER_TICK);
-
     /** What a chat message did to the session. */
     public enum EnumOutcome {
         /** No prompt was pending, so the message is ordinary chat. */
@@ -40,20 +35,16 @@ public final class FeedbackSession {
     }
 
     private final FeedbackClipboard clipboard;
-    private final LongSupplier nanoClock;
+    private final LongSupplier clientTick;
     private @Nullable String pendingCoords;
     private @Nullable String entryCoords;
     private @Nullable String entryFeedback;
     private @Nullable String entryLastPart;
-    private long entryLastPartNanos;
+    private long entryLastPartTick;
 
-    public FeedbackSession(final FeedbackClipboard clipboard) {
-        this(clipboard, System::nanoTime);
-    }
-
-    public FeedbackSession(final FeedbackClipboard clipboard, final LongSupplier nanoClock) {
+    public FeedbackSession(final FeedbackClipboard clipboard, final LongSupplier clientTick) {
         this.clipboard = clipboard;
-        this.nanoClock = nanoClock;
+        this.clientTick = clientTick;
     }
 
     public FeedbackClipboard clipboard() {
@@ -91,7 +82,7 @@ public final class FeedbackSession {
 
     /** Feeds a chat message to the pending prompt. */
     public EnumOutcome submit(final String message) {
-        final long now = this.nanoClock.getAsLong();
+        final long now = this.clientTick.getAsLong();
         final String coords = this.pendingCoords;
         if (coords == null) {
             return this.continueEntry(message.strip(), now)
@@ -108,7 +99,7 @@ public final class FeedbackSession {
         this.entryCoords = coords;
         this.entryFeedback = feedback;
         this.entryLastPart = feedback;
-        this.entryLastPartNanos = now;
+        this.entryLastPartTick = now;
         return EnumOutcome.ADDED;
     }
 
@@ -120,7 +111,7 @@ public final class FeedbackSession {
         if (feedback == null || coords == null || lastPart == null) {
             return false;
         }
-        if (now - this.entryLastPartNanos > BURST_WINDOW_NANOS) {
+        if (now != this.entryLastPartTick) {
             this.entryFeedback = null;
             return false;
         }
@@ -130,7 +121,7 @@ public final class FeedbackSession {
         this.clipboard.replaceLast(FeedbackClipboard.formatEntry(coords, merged));
         this.entryFeedback = merged;
         this.entryLastPart = part;
-        this.entryLastPartNanos = now;
+        this.entryLastPartTick = now;
         return true;
     }
 }

@@ -16,14 +16,20 @@ import net.minecraft.network.chat.Component;
 public final class FeedbackHandler {
     private static final String FEEDBACK_HISTORY_FILE = "feedback-history.txt";
 
-    private final FeedbackSession session = new FeedbackSession(new FeedbackClipboard());
+    private final FeedbackSession session =
+            new FeedbackSession(new FeedbackClipboard(), () -> this.ticks);
     private FeedbackHistory history;
+    private long ticks;
 
     /** Reads the feedback of earlier sessions, before the first prompt. */
     public void loadHistory(final Path configDir) {
         this.history =
                 new FeedbackHistory(
                         configDir.resolve(BuildTools.MOD_ID).resolve(FEEDBACK_HISTORY_FILE));
+    }
+
+    public void tick() {
+        this.ticks++;
     }
 
     public void disconnect() {

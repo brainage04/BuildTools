@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 
 final class FeedbackSessionTest {
     private final FeedbackClipboard clipboard = new FeedbackClipboard();
-    private final AtomicLong nanos = new AtomicLong();
-    private final FeedbackSession session = new FeedbackSession(this.clipboard, this.nanos::get);
+    private final AtomicLong clientTick = new AtomicLong();
+    private final FeedbackSession session = new FeedbackSession(this.clipboard, this.clientTick::get);
 
     @Test
     void messageWithoutAPendingPromptIsOrdinaryChat() {
@@ -34,7 +34,7 @@ final class FeedbackSessionTest {
         assertEquals(List.of("- 1 2 3: the wall is crooked"), this.clipboard.entries());
         assertFalse(this.session.hasPending());
         assertNull(this.session.pendingCoords());
-        this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS + 1);
+        this.clientTick.incrementAndGet();
         assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("next message is ordinary chat"));
         assertEquals(1, this.clipboard.size());
     }

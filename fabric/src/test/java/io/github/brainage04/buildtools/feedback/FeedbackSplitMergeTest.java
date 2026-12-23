@@ -63,7 +63,7 @@ final class FeedbackSplitMergeTest {
     private static void assertMerges(final Case testCase) {
         assertTrue(testCase.chunks().size() >= 2, "a case that is not split proves nothing");
         final FeedbackClipboard clipboard = new FeedbackClipboard();
-        final FeedbackSession session = new FeedbackSession(clipboard);
+        final FeedbackSession session = new FeedbackSession(clipboard, () -> 0L);
         session.prompt(COORDS);
 
         assertEquals(EnumOutcome.ADDED, session.submit(testCase.chunks().getFirst()));

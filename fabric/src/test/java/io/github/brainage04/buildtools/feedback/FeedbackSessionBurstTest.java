@@ -11,9 +11,9 @@ import org.junit.jupiter.api.Test;
 
 /** The timing and joining rules for the parts of one split message. */
 final class FeedbackSessionBurstTest {
-    private final AtomicLong nanos = new AtomicLong(1_000_000_000L);
+    private final AtomicLong clientTick = new AtomicLong();
     private final FeedbackClipboard clipboard = new FeedbackClipboard();
-    private final FeedbackSession session = new FeedbackSession(this.clipboard, this.nanos::get);
+    private final FeedbackSession session = new FeedbackSession(this.clipboard, this.clientTick::get);
 
     @Test
     void aPartInTheSameBurstIsMergedAndNeverSentToTheServer() {
@@ -27,39 +27,15 @@ final class FeedbackSessionBurstTest {
     }
 
     @Test
-    void aPartAfterTheBurstWindowIsOrdinaryChat() {
+    void aMessageInALaterTickIsOrdinaryChat() {
         this.session.prompt("1 2 3");
         this.session.submit("first part");
-        this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS + 1);
+        this.clientTick.incrementAndGet();
 
         assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("a message typed later"));
 
         assertEquals(List.of("- 1 2 3: first part"), this.clipboard.entries());
         assertNull(this.session.lastFeedback());
-    }
-
-    @Test
-    void aPartExactlyOnTheBurstWindowStillMerges() {
-        this.session.prompt("1 2 3");
-        this.session.submit("first part");
-        this.nanos.addAndGet(FeedbackSession.BURST_WINDOW_NANOS);
-
-        assertEquals(EnumOutcome.CONTINUED, this.session.submit("second part"));
-    }
-
-    @Test
-    void theWindowRestartsAtEachPartSoALongBurstMerges() {
-        this.session.prompt("1 2 3");
-        this.session.submit("one");
-        final long step = FeedbackSession.BURST_WINDOW_NANOS - 1;
-        this.nanos.addAndGet(step);
-        assertEquals(EnumOutcome.CONTINUED, this.session.submit("two"));
-        this.nanos.addAndGet(step);
-        assertEquals(EnumOutcome.CONTINUED, this.session.submit("three"));
-        this.nanos.addAndGet(step);
-        assertEquals(EnumOutcome.CONTINUED, this.session.submit("four"));
-
-        assertEquals(List.of("- 1 2 3: one two three four"), this.clipboard.entries());
     }
 
     @Test
