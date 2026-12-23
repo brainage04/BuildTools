@@ -1,5 +1,6 @@
 package io.github.brainage04.buildtools;
 
+import io.github.brainage04.buildtools.feedback.FeedbackHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -19,10 +20,12 @@ import net.minecraft.world.level.Level;
  */
 public final class WandHandler {
     private final Selection selection;
+    private final FeedbackHandler feedback;
     private boolean wandMode;
 
-    WandHandler(final Selection selection) {
+    WandHandler(final Selection selection, final FeedbackHandler feedback) {
         this.selection = selection;
+        this.feedback = feedback;
     }
 
     public void toggleWandMode() {
@@ -36,6 +39,7 @@ public final class WandHandler {
     public void clearSelection() {
         this.selection.clear();
         sendMessage("Selection cleared");
+        this.feedback.cancelPrompt();
     }
 
     /** Puts a tagged wand in the selected hotbar slot, which only Creative mode can do. */
@@ -98,6 +102,7 @@ public final class WandHandler {
         final String text = this.selection.clipboardText();
         Minecraft.getInstance().keyboardHandler.setClipboard(text);
         sendMessage((this.selection.hasBothCorners() ? "Copied: " : singleCornerPrefix) + text);
+        this.feedback.promptFor(text);
     }
 
     private static void sendMessage(final String text) {

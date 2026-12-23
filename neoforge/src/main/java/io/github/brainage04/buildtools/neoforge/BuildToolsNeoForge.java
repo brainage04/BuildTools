@@ -11,6 +11,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientChatEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -24,6 +27,17 @@ public final class BuildToolsNeoForge {
         modBus.addListener(
                 RegisterKeyMappingsEvent.class,
                 event -> event.register(BuildTools.TOGGLE_WAND_MODE));
+        BuildTools.FEEDBACK.loadHistory(FMLPaths.CONFIGDIR.get());
+        NeoForge.EVENT_BUS.addListener(
+                ClientChatEvent.class,
+                event -> {
+                    if (!BuildTools.FEEDBACK.allowChat(event.getMessage())) {
+                        event.setCanceled(true);
+                    }
+                });
+        NeoForge.EVENT_BUS.addListener(
+                ClientPlayerNetworkEvent.LoggingOut.class,
+                event -> BuildTools.FEEDBACK.disconnect());
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> BuildTools.tick());
         NeoForge.EVENT_BUS.addListener(
                 RegisterClientCommandsEvent.class,

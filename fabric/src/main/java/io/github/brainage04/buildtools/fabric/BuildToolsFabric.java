@@ -6,11 +6,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionResult;
 
@@ -21,6 +24,10 @@ public final class BuildToolsFabric implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMappingHelper.registerKeyMapping(BuildTools.TOGGLE_WAND_MODE);
+        BuildTools.FEEDBACK.loadHistory(FabricLoader.getInstance().getConfigDir());
+        ClientSendMessageEvents.ALLOW_CHAT.register(BuildTools.FEEDBACK::allowChat);
+        ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> BuildTools.FEEDBACK.disconnect());
         ClientTickEvents.END_CLIENT_TICK.register(client -> BuildTools.tick());
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess) -> BuildToolsCommand.register(dispatcher));

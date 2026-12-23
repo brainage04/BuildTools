@@ -55,6 +55,11 @@ public final class BuildToolsShowcase {
     private static final int HAND_SLOT = 1;
     private static final int BRICK_SLOT = 2;
 
+    private static final String NOTE = "Make this pillar taller";
+
+    /** The letters typed before Tab completes the rest. */
+    private static final int NOTE_START = 6;
+
     private final ClientGameTestContext context;
     private final TestDedicatedServerContext server;
     private final int floor;
@@ -183,6 +188,47 @@ public final class BuildToolsShowcase {
                     this.rest(READ_TICKS);
                 });
         this.scene(
+                "feedback",
+                "Note it down",
+                "After a click, your next chat message is a note on that spot, and only you see it",
+                player -> this.place(player, this.farSpot),
+                () -> {
+                    this.clickBlock(this.far, InputConstants.MOUSE_BUTTON_RIGHT);
+                    this.rest(READ_TICKS);
+                    this.typeNote(NOTE, false);
+                });
+        this.scene(
+                "again",
+                "Same note again",
+                "It suggests your earlier notes, and Tab completes them",
+                player -> this.place(player, this.nearSpot),
+                () -> {
+                    this.clickBlock(this.nearTop, InputConstants.MOUSE_BUTTON_LEFT);
+                    this.typeNote(NOTE.substring(0, NOTE_START), true);
+                });
+        this.scene(
+                "copy",
+                "Copy every note",
+                "/buildtools copy puts the whole list on your clipboard",
+                player -> this.place(player, this.viewSpot),
+                () -> {
+                    ClientGameTestStages.hold(
+                            () ->
+                                    ClientGameTestCommands.typeCommand(
+                                            this.context, "buildtools copy", TYPED_TICKS));
+                    this.context.waitTicks(RESULT_TICKS);
+                    final String copied =
+                            this.context.computeOnClient(
+                                    client -> client.keyboardHandler.getClipboard());
+                    check(
+                            copied.lines().filter(line -> line.endsWith(": " + NOTE)).count() == 2,
+                            "Both notes must be copied, found " + copied);
+                    this.rest(READ_TICKS);
+                    // The next scene pastes coordinates, so they go back on the clipboard.
+                    this.context.runOnClient(
+                            client -> client.keyboardHandler.setClipboard(this.range()));
+                });
+        this.scene(
                 "paste",
                 "Already copied",
                 "Paste the coordinates in chat, a command or anywhere else",
@@ -205,7 +251,7 @@ public final class BuildToolsShowcase {
         this.scene(
                 "clear",
                 "Start over",
-                "Sneak and right-click the air, or use /buildtools clear",
+                "Sneak and right-click the air, or use /buildtools deselect",
                 player -> this.place(player, this.viewSpot),
                 () -> {
                     ClientGameTestPlayerActions.turnPitch(this.context, LOOK_UP, TURN_TICKS);
@@ -255,6 +301,26 @@ public final class BuildToolsShowcase {
                                             "The bricks must be placed"));
                     this.rest(READ_TICKS);
                 });
+    }
+
+    /** Types a note into chat letter by letter, completes it with Tab if asked, and sends it. */
+    private void typeNote(final String typed, final boolean complete) {
+        ClientGameTestStages.hold(
+                () -> {
+                    this.context.setScreen(() -> new ChatScreen("", false));
+                    for (final char letter : typed.toCharArray()) {
+                        this.context.getInput().typeChar(letter);
+                        this.context.waitTick();
+                    }
+                    this.context.waitTicks(READ_TICKS);
+                    if (complete) {
+                        this.context.getInput().pressKey(InputConstants.KEY_TAB);
+                        this.context.waitTicks(READ_TICKS);
+                    }
+                    this.context.getInput().pressKey(InputConstants.KEY_RETURN);
+                });
+        ClientGameTestCommands.awaitChat(this.context, NOTE);
+        this.rest(READ_TICKS);
     }
 
     private void clickBlock(final BlockPos pos, final int button) {
