@@ -1,10 +1,12 @@
 package io.github.brainage04.buildtools;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -88,6 +90,20 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(5);
             assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
+
+            FeedbackSteps.run(
+                    new FeedbackSteps.IClient() {
+                        @Override
+                        public <T> T ask(final Function<Minecraft, T> question) {
+                            return context.computeOnClient(question::apply);
+                        }
+
+                        @Override
+                        public void waitTicks(final int ticks) {
+                            context.waitTicks(ticks);
+                        }
+                    },
+                    BLOCK_A);
         }
     }
 

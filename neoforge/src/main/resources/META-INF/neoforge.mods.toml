@@ -12,6 +12,9 @@ description='''Copies the coordinates of blocks you click with a wand to the cli
 iconFile="assets/buildtools/icon.png"
 displayURL="https://github.com/brainage04/BuildTools"
 
+[[mixins]]
+config="buildtools.mixins.json"
+
 [[dependencies.buildtools]]
 modId="neoforge"
 type="required"

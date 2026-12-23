@@ -1,6 +1,7 @@
 package io.github.brainage04.buildtools;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.brainage04.buildtools.feedback.FeedbackHandler;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
@@ -16,7 +17,8 @@ public final class BuildTools {
                             Identifier.fromNamespaceAndPath(MOD_ID, "general")));
 
     private static final Selection SELECTION = new Selection();
-    public static final WandHandler WAND = new WandHandler(SELECTION);
+    public static final FeedbackHandler FEEDBACK = new FeedbackHandler();
+    public static final WandHandler WAND = new WandHandler(SELECTION, FEEDBACK);
     public static final SelectionRenderer RENDERER = new SelectionRenderer(SELECTION);
 
     private BuildTools() {}
