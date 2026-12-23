@@ -319,7 +319,7 @@ public final class BuildToolsShowcase {
                     }
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                 });
-        ClientGameTestCommands.awaitChat(this.context, NOTE);
+        ClientGameTestCommands.awaitChat(this.context, "Added");
         this.rest(READ_TICKS);
     }
 
