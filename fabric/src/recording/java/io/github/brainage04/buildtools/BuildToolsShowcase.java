@@ -233,7 +233,6 @@ public final class BuildToolsShowcase {
                     check(
                             copied.lines().filter(line -> line.endsWith(": " + NOTE)).count() == 2,
                             "Both notes must be copied, found " + copied);
-                    this.rest(READ_TICKS);
                     // The next scene pastes coordinates, so they go back on the clipboard.
                     this.context.runOnClient(
                             client -> client.keyboardHandler.setClipboard(this.range()));
@@ -326,7 +325,6 @@ public final class BuildToolsShowcase {
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                 });
         ClientGameTestCommands.awaitChat(this.context, "Added");
-        this.rest(READ_TICKS);
     }
 
     private void clickBlock(final BlockPos pos, final int button) {
