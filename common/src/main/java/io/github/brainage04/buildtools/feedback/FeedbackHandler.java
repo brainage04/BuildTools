@@ -20,6 +20,7 @@ public final class FeedbackHandler {
             new FeedbackSession(new FeedbackClipboard(), () -> this.ticks);
     private FeedbackHistory history;
     private long ticks;
+    private boolean unreadableHistoryShown;
 
     /** Reads the feedback of earlier sessions, before the first prompt. */
     public void loadHistory(final Path configDir) {
@@ -46,6 +47,10 @@ public final class FeedbackHandler {
 
     /** Asks for feedback on the coordinates, replacing a prompt that is still pending. */
     public void promptFor(final String coords) {
+        if (!this.history.readable() && !this.unreadableHistoryShown) {
+            this.unreadableHistoryShown = true;
+            this.sendChat(FeedbackMessages.historyUnreadable(FEEDBACK_HISTORY_FILE));
+        }
         this.session.prompt(coords);
         this.sendChat(FeedbackMessages.prompt(coords));
     }

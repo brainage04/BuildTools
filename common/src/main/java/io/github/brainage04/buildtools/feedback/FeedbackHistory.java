@@ -68,6 +68,7 @@ public final class FeedbackHistory {
     private final ArrayDeque<String> log = new ArrayDeque<>();
     private final Map<String, Stat> stats = new HashMap<>();
     private long sequence;
+    private boolean readable = true;
 
     /** Reads the history from the file, which may not exist yet. */
     public FeedbackHistory(final Path file) {
@@ -79,7 +80,8 @@ public final class FeedbackHistory {
         try {
             lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         } catch (final IOException e) {
-            LOGGER.warn("Could not read the feedback history {}, starting empty", file, e);
+            LOGGER.warn("Could not read the feedback history {}, leaving it untouched", file, e);
+            this.readable = false;
             return;
         }
         for (final String line : lines) {
@@ -90,6 +92,11 @@ public final class FeedbackHistory {
         if (this.trim()) {
             this.save();
         }
+    }
+
+    /** False when the file could not be read. It is then never written, so nothing in it is lost. */
+    public boolean readable() {
+        return this.readable;
     }
 
     public int size() {
@@ -212,6 +219,9 @@ public final class FeedbackHistory {
     }
 
     private void save() {
+        if (!this.readable) {
+            return;
+        }
         try {
             Files.createDirectories(this.file.toAbsolutePath().getParent());
             Files.write(this.file, this.log, StandardCharsets.UTF_8);

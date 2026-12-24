@@ -1,6 +1,8 @@
 package io.github.brainage04.buildtools.feedback;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.brainage04.buildtools.feedback.FeedbackHistory.Completion;
@@ -161,6 +163,20 @@ final class FeedbackHistoryTest {
                 Files.readAllLines(this.file, StandardCharsets.UTF_8));
         loaded.record("one more");
         assertEquals(FeedbackHistory.MAX_ENTRIES, loaded.size());
+    }
+
+    @Test
+    void anUnreadableFileIsReportedAndNeverOverwritten() throws IOException {
+        final byte[] notText = {'o', 'l', 'd', (byte) 0xFF, '\n'};
+        Files.createDirectories(this.file.getParent());
+        Files.write(this.file, notText);
+
+        final FeedbackHistory loaded = new FeedbackHistory(this.file);
+        loaded.record("a new entry");
+
+        assertFalse(loaded.readable());
+        assertArrayEquals(notText, Files.readAllBytes(this.file));
+        assertTrue(this.history.readable());
     }
 
     @Test

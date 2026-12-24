@@ -60,6 +60,14 @@ public enum FeedbackMessages {
                                 ChatFormatting.RED));
     }
 
+    public static Component historyUnreadable(final String file) {
+        return Component.literal(
+                        "Could not read "
+                                + file
+                                + ", so earlier feedback is not suggested and new feedback is not remembered")
+                .withStyle(ChatFormatting.RED);
+    }
+
     public static Component skipped() {
         return Component.literal("Feedback skipped").withStyle(ChatFormatting.GRAY);
     }
