@@ -94,7 +94,7 @@ public final class FeedbackHistory {
         }
     }
 
-    /** False when the file could not be read. It is then never written, so nothing in it is lost. */
+    /** False when the file could not be read. It is then never written. */
     public boolean readable() {
         return this.readable;
     }
