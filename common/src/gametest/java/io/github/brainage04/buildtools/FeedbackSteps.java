@@ -64,6 +64,10 @@ final class FeedbackSteps {
         check(!received.contains(NOTE), "the answer stays out of the server's chat: " + received);
 
         steps.select(block);
+        steps.command("deselect");
+        assertChatReachesTheServer(client, "after clearing the selection");
+
+        steps.select(block);
         steps.send(SPLIT_PARTS.toArray(String[]::new));
         final String whole = String.join(" ", SPLIT_PARTS);
         steps.assertCopied(entry + NOTE + "\n" + entry + whole);
@@ -79,6 +83,13 @@ final class FeedbackSteps {
         steps.send("cancel");
         steps.command("undo");
         steps.assertCopied(entry + NOTE);
+    }
+
+    static void assertChatReachesTheServer(final IClient client, final String message) {
+        final FeedbackSteps steps = new FeedbackSteps(client);
+        steps.send(message);
+        final List<String> received = steps.receivedChat();
+        check(received.contains(message), "the server gets \"" + message + "\": " + received);
     }
 
     private void select(final BlockPos block) {

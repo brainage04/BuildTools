@@ -23,6 +23,18 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
 
     @Override
     public void runTest(final ClientGameTestContext context) {
+        final FeedbackSteps.IClient steps =
+                new FeedbackSteps.IClient() {
+                    @Override
+                    public <T> T ask(final Function<Minecraft, T> question) {
+                        return context.computeOnClient(question::apply);
+                    }
+
+                    @Override
+                    public void waitTicks(final int ticks) {
+                        context.waitTicks(ticks);
+                    }
+                };
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
             singleplayer.getServer().runCommand("gamemode creative @a");
             singleplayer.getServer().runCommand("forceload add 0 0");
@@ -33,6 +45,19 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             singleplayer.getConnection().waitForChunksRender(true, 200);
 
             assertDefaultKey(context);
+            singleplayer.getServer().runCommand("gamemode survival @a");
+            context.waitTicks(5);
+            context.runOnClient(client -> client.getConnection().sendCommand("buildtools wand"));
+            context.waitTicks(5);
+            context.runOnClient(
+                    client -> {
+                        if (!client.player.getMainHandItem().isEmpty()) {
+                            throw new AssertionError(
+                                    "Expected no wand in Survival, where the server ignores it.");
+                        }
+                    });
+            singleplayer.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
             context.runOnClient(client -> client.getConnection().sendCommand("buildtools wand"));
             context.waitTicks(5);
             assertMainHandWand(context);
@@ -57,6 +82,16 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
 
             context.getInput().lookAt(0.0F, -90.0F);
             context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, RANGE_TEXT);
+
+            context.getInput().lookAt(0.0F, -90.0F);
+            context.waitTicks(5);
             context.getInput().holdShift();
             context.waitTicks(2);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
@@ -67,6 +102,20 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             assertClipboard(context, BLOCK_A_TEXT);
+
+            context.runOnClient(
+                    client ->
+                            client.player
+                                    .getInventory()
+                                    .setItem(1, new ItemStack(Items.BREEZE_ROD)));
+            context.getInput().pressKey(options -> options.keyHotbarSlots[1]);
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_A_TEXT);
+            context.runOnClient(client -> client.player.getInventory().setItem(1, ItemStack.EMPTY));
 
             context.getInput().pressKey(KeyMapping.get("key.buildtools.toggle_wand_mode"));
             context.waitTicks(5);
@@ -91,19 +140,34 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
 
-            FeedbackSteps.run(
-                    new FeedbackSteps.IClient() {
-                        @Override
-                        public <T> T ask(final Function<Minecraft, T> question) {
-                            return context.computeOnClient(question::apply);
+            context.runOnClient(
+                    client ->
+                            client.player
+                                    .getInventory()
+                                    .setItem(1, new ItemStack(Items.DIAMOND_PICKAXE)));
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
+            context.runOnClient(
+                    client -> {
+                        if (!client.level.getBlockState(BLOCK_B).isAir()) {
+                            throw new AssertionError(
+                                    "Expected a pickaxe to break blocks in wand mode.");
                         }
+                        client.player.getInventory().setItem(1, new ItemStack(Items.BREEZE_ROD));
+                    });
 
-                        @Override
-                        public void waitTicks(final int ticks) {
-                            context.waitTicks(ticks);
-                        }
-                    },
-                    BLOCK_A);
+            FeedbackSteps.run(steps, BLOCK_A);
+
+            context.runOnClient(
+                    client -> BuildTools.WAND.attackBlock(client.player, client.level, BLOCK_A));
+        }
+        try (TestSingleplayerContext nextWorld = context.worldBuilder().create()) {
+            nextWorld.getConnection().waitForChunksRender(true, 200);
+            FeedbackSteps.assertChatReachesTheServer(steps, "after leaving with a prompt open");
         }
     }
 
