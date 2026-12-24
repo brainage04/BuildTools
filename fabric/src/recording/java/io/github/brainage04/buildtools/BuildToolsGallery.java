@@ -39,6 +39,14 @@ public final class BuildToolsGallery implements FabricClientGameTest {
 
 
     private static final double EYE_HEIGHT = 1.62D;
+
+    /** From beside a corner, so that the outline shows as a box. */
+    private static final GalleryView CORNER_VIEW =
+            lookingAt(
+                    Vec3.atBottomCenterOf(NEAR).add(-3.5D, 0.0D, -4.0D),
+                    Vec3.atCenterOf(NEAR).add(WIDTH / 2.0D, 1.2D, DEPTH / 2.0D));
+
+    private static final int ACTION_BAR_TICKS = 70;
     private static final int ITEM_NAME_TICKS = 45;
     private static final int RESULT_TICKS = 3;
     private static final String NOTE = "Make this pillar taller";
@@ -92,6 +100,7 @@ public final class BuildToolsGallery implements FabricClientGameTest {
 
         this.click(NEAR_SPOT, NEAR, InputConstants.MOUSE_BUTTON_LEFT);
         this.click(FAR_SPOT, FAR, InputConstants.MOUSE_BUTTON_RIGHT);
+        ClientGameTestCommands.clearChat(context);
         final String copied =
                 context.computeOnClient(client -> client.keyboardHandler.getClipboard());
         ClientGameTestScenes.require(
@@ -101,30 +110,35 @@ public final class BuildToolsGallery implements FabricClientGameTest {
         }
 
         if (this.gallery.wants("03-notes-for-a-spot")) {
+            // The coordinates above the hotbar fade first, or the chat covers half of them.
+            context.waitTicks(ACTION_BAR_TICKS);
+            this.click(FAR_SPOT, FAR, InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(ACTION_BAR_TICKS);
             context.setScreen(() -> new ChatScreen(NOTE, false));
+            context.waitTicks(RESULT_TICKS);
+            this.gallery.capture("03-notes-for-a-spot");
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             ClientGameTestCommands.awaitChat(context, "Added");
-            this.gallery.capture("03-notes-for-a-spot");
             ClientGameTestCommands.clearChat(context);
         }
 
         if (this.gallery.wants("01-box-between-two-corners")) {
-            this.move(VIEW);
+            this.move(CORNER_VIEW);
             this.gallery.settle();
             context.waitTicks(ITEM_NAME_TICKS);
-            this.gallery.requireViewer(VIEW);
+            this.gallery.requireViewer(CORNER_VIEW);
             this.gallery.capture("01-box-between-two-corners");
         }
     }
 
+    private static GalleryView lookingAt(final Vec3 feet, final Vec3 point) {
+        final Vec3 eye = feet.add(0.0D, EYE_HEIGHT, 0.0D);
+        return new GalleryView(
+                feet, GalleryView.yawTowards(eye, point), GalleryView.pitchTowards(eye, point));
+    }
+
     private void click(final Vec3 spot, final BlockPos target, final int button) {
-        final Vec3 eye = spot.add(0.0D, EYE_HEIGHT, 0.0D);
-        final Vec3 centre = Vec3.atCenterOf(target);
-        this.move(
-                new GalleryView(
-                        spot,
-                        GalleryView.yawTowards(eye, centre),
-                        GalleryView.pitchTowards(eye, centre)));
+        this.move(lookingAt(spot, Vec3.atCenterOf(target)));
         final ClientGameTestContext context = this.gallery.context();
         ClientGameTestPlayerActions.requireLookingAtBlock(context, target);
         ClientGameTestPlayerActions.clickMouse(context, button);
