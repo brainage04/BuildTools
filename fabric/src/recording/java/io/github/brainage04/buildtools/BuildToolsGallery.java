@@ -32,7 +32,11 @@ public final class BuildToolsGallery implements FabricClientGameTest {
     private static final int HEIGHT = 4;
     private static final BlockPos FAR = NEAR.offset(WIDTH, HEIGHT - 1, DEPTH);
     private static final Vec3 NEAR_SPOT = Vec3.atBottomCenterOf(NEAR).add(1.5D, 0.0D, -2.5D);
-    private static final Vec3 FAR_SPOT = Vec3.atBottomCenterOf(FAR.atY(93)).add(-2.0D, 0.0D, -2.0D);
+
+    /** Outside the frame, because its beams hide the corner from the inside. */
+    private static final Vec3 FAR_SPOT =
+            Vec3.atBottomCenterOf(FAR.atY(NEAR.getY())).add(3.0D, 0.0D, -1.0D);
+
 
     private static final double EYE_HEIGHT = 1.62D;
     private static final int ITEM_NAME_TICKS = 45;
