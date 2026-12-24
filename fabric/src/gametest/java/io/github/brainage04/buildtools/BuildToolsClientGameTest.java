@@ -104,6 +104,7 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
                         }
                     },
                     BLOCK_A);
+            OutlineSteps.run(context);
         }
     }
 
