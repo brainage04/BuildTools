@@ -14,6 +14,8 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -37,7 +39,6 @@ public final class BuildToolsGallery implements FabricClientGameTest {
     private static final Vec3 FAR_SPOT =
             Vec3.atBottomCenterOf(FAR.atY(NEAR.getY())).add(3.0D, 0.0D, -1.0D);
 
-
     private static final double EYE_HEIGHT = 1.62D;
 
     /** From beside a corner, so that the outline shows as a box. */
@@ -49,6 +50,7 @@ public final class BuildToolsGallery implements FabricClientGameTest {
     private static final int ACTION_BAR_TICKS = 70;
     private static final int ITEM_NAME_TICKS = 45;
     private static final int RESULT_TICKS = 3;
+    private static final double MOB_FREE_DISTANCE = 96.0D;
     private static final String NOTE = "Make this pillar taller";
 
     private NaturalGallery gallery;
@@ -56,7 +58,8 @@ public final class BuildToolsGallery implements FabricClientGameTest {
     @Override
     public void runTest(final ClientGameTestContext context) {
         // film-setting: no hostile mob walks into a picture
-        NaturalGallery.run(context, Difficulty.PEACEFUL, BuildToolsGallery::build, this::takePictures);
+        NaturalGallery.run(
+                context, Difficulty.PEACEFUL, BuildToolsGallery::build, this::takePictures);
     }
 
     private static GalleryView build(final ServerLevel level) {
@@ -73,9 +76,7 @@ public final class BuildToolsGallery implements FabricClientGameTest {
             final boolean edgeZ = pos.getZ() == NEAR.getZ() || pos.getZ() == FAR.getZ();
             final boolean beam = pos.getY() == FAR.getY() && (edgeX || edgeZ);
             final Block block =
-                    edgeX && edgeZ
-                            ? Blocks.OAK_LOG
-                            : beam ? Blocks.STRIPPED_OAK_LOG : Blocks.AIR;
+                    edgeX && edgeZ ? Blocks.OAK_LOG : beam ? Blocks.STRIPPED_OAK_LOG : Blocks.AIR;
             level.setBlockAndUpdate(pos, block.defaultBlockState());
             if (pos.getY() == NEAR.getY()) {
                 level.setBlockAndUpdate(pos.below(), Blocks.OAK_PLANKS.defaultBlockState());
@@ -126,6 +127,14 @@ public final class BuildToolsGallery implements FabricClientGameTest {
             this.move(CORNER_VIEW);
             this.gallery.settle();
             context.waitTicks(ITEM_NAME_TICKS);
+            this.gallery.onServer(
+                    viewer ->
+                            viewer.level()
+                                    .getEntitiesOfClass(
+                                            Mob.class,
+                                            viewer.getBoundingBox().inflate(MOB_FREE_DISTANCE))
+                                    .forEach(Entity::discard));
+            context.waitTicks(RESULT_TICKS);
             this.gallery.requireViewer(CORNER_VIEW);
             this.gallery.capture("01-box-between-two-corners");
         }
