@@ -34,7 +34,7 @@ public final class BuildToolsShowcase {
     // The vignette starts fully dark on joining and fades by 1% a tick (Hud.java:1057).
     private static final int VIGNETTE_FADE_TICKS = 300;
     private static final int LOAD_TIMEOUT_TICKS = 2400;
-    private static final int RENDER_IDLE_TICKS = 5;
+    private static final int RENDER_IDLE_TICKS = 40;
 
     /** A moved entity slides into place over three client ticks. */
     private static final int SCENE_SETTLE_TICKS = 8;
