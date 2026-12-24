@@ -183,7 +183,7 @@ public final class BuildToolsShowcase {
                 });
         this.scene(
                 "corners",
-                "Two clicks",
+                "Mark both corners",
                 "Left-click one corner and right-click the other, and nothing breaks",
                 player -> this.place(player, this.nearSpot),
                 () -> {
