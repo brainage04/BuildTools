@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +45,7 @@ public final class BuildToolsShowcase {
     private static final int TURN_TICKS = 12;
     private static final int TYPED_TICKS = 14;
     private static final int RESULT_TICKS = 3;
+    private static final double SIDE_DISTANCE = 50.0D;
     private static final int PILLAR_HEIGHT = 3;
     private static final double EYE_HEIGHT = 1.62D;
     private static final float NORTH = 180.0F;
@@ -135,6 +137,17 @@ public final class BuildToolsShowcase {
     }
 
     private void film() {
+        // A chunk is first drawn when the camera turns to it, which would show in a scene.
+        for (final Direction side : Direction.Plane.HORIZONTAL) {
+            ClientGameTestPlayerActions.lookAt(
+                    this.context,
+                    this.nearSpot.add(
+                            side.getStepX() * SIDE_DISTANCE,
+                            EYE_HEIGHT,
+                            side.getStepZ() * SIDE_DISTANCE));
+            ClientGameTestWaits.waitForWholeView(
+                    this.context, RENDER_IDLE_TICKS, LOAD_TIMEOUT_TICKS);
+        }
         this.context.waitTicks(VIGNETTE_FADE_TICKS);
         this.scene(
                 "without",
