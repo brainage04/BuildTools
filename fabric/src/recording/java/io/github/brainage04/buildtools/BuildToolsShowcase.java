@@ -149,7 +149,6 @@ public final class BuildToolsShowcase {
                     this.clickBlock(this.near, InputConstants.MOUSE_BUTTON_LEFT);
                     this.rest(RESULT_TICKS);
                     this.checkBlock(this.near, false);
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "wand",
@@ -168,7 +167,6 @@ public final class BuildToolsShowcase {
                                             WandUtil.isWand(
                                                     client.player.getMainHandItem(), false)),
                             "The command must give the wand");
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "corners",
@@ -185,7 +183,6 @@ public final class BuildToolsShowcase {
                     ClientGameTestPlayerActions.walkTo(this.context, this.farSpot, 0.4D);
                     this.clickBlock(this.far, InputConstants.MOUSE_BUTTON_RIGHT);
                     this.checkClipboard(this.range());
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "feedback",
@@ -246,7 +243,6 @@ public final class BuildToolsShowcase {
                     this.rest(TYPED_TICKS);
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                     ClientGameTestCommands.awaitChat(this.context, this.range());
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "clear",
@@ -259,7 +255,6 @@ public final class BuildToolsShowcase {
                     this.context.waitTicks(RESULT_TICKS);
                     ClientGameTestPlayerActions.click(this.context, options -> options.keyUse);
                     this.context.getInput().releaseShift();
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "mode",
@@ -279,7 +274,6 @@ public final class BuildToolsShowcase {
                     this.clickBlock(this.nearTop, InputConstants.MOUSE_BUTTON_LEFT);
                     this.checkClipboard(text(this.nearTop));
                     this.checkBlock(this.nearTop, true);
-                    this.rest(READ_TICKS);
                 });
         this.scene(
                 "build",
@@ -299,7 +293,6 @@ public final class BuildToolsShowcase {
                                                     .getBlockState(this.near.south())
                                                     .is(Blocks.STONE_BRICKS),
                                             "The bricks must be placed"));
-                    this.rest(READ_TICKS);
                 });
     }
 
@@ -368,7 +361,6 @@ public final class BuildToolsShowcase {
         final String id = "buildtools." + name;
         ClientGameTestStages.markStage(id);
         ClientGameTestRecorder.showStep(this.context, id, title, subtitle);
-        this.rest(SCENE_START_TICKS);
         play.run();
         ClientGameTestStages.endStage(this.context, id);
     }
