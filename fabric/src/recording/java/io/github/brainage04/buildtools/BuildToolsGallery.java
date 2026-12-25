@@ -148,8 +148,7 @@ public final class BuildToolsGallery implements FabricClientGameTest {
                 feet, GalleryView.yawTowards(eye, point), GalleryView.pitchTowards(eye, point));
     }
 
-    private void click(
-            final Vec3 spot, final BlockPos target, final Vec3 aim, final int button) {
+    private void click(final Vec3 spot, final BlockPos target, final Vec3 aim, final int button) {
         this.move(lookingAt(spot, aim));
         final ClientGameTestContext context = this.gallery.context();
         ClientGameTestPlayerActions.requireLookingAtBlock(context, target);
