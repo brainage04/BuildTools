@@ -110,16 +110,22 @@ public final class BuildToolsGallery implements FabricClientGameTest {
             this.gallery.capture("02-copies-the-coordinates");
         }
 
-        if (this.gallery.wants("03-notes-for-a-spot")) {
+        if (this.gallery.wants("03-notes-for-a-spot") || this.gallery.wants("04-note-saved")) {
             // The coordinates above the hotbar fade first, or the chat covers half of them.
             context.waitTicks(ACTION_BAR_TICKS);
             this.click(FAR_SPOT, FAR, InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(ACTION_BAR_TICKS);
             context.setScreen(() -> new ChatScreen(NOTE, false));
             context.waitTicks(RESULT_TICKS);
-            this.gallery.capture("03-notes-for-a-spot");
+            if (this.gallery.wants("03-notes-for-a-spot")) {
+                this.gallery.capture("03-notes-for-a-spot");
+            }
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             ClientGameTestCommands.awaitChat(context, "Added");
+            if (this.gallery.wants("04-note-saved")) {
+                context.waitTicks(RESULT_TICKS);
+                this.gallery.capture("04-note-saved");
+            }
             ClientGameTestCommands.clearChat(context);
         }
 
