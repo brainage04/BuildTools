@@ -1,0 +1,24 @@
+{
+  "gallery": [
+    {
+      "path": "gallery/01-first-corner.jpg",
+      "title": "Left-click the first corner",
+      "description": "Left-click the first corner"
+    },
+    {
+      "path": "gallery/02-second-corner.jpg",
+      "title": "Right-click the second corner",
+      "description": "Right-click the second corner"
+    },
+    {
+      "path": "gallery/03-notes-for-a-spot.jpg",
+      "title": "Write a note for the spot",
+      "description": "Write a note for the spot"
+    },
+    {
+      "path": "gallery/04-note-saved.jpg",
+      "title": "The note is saved with its coordinates",
+      "description": "The note is saved with its coordinates"
+    }
+  ]
+}
