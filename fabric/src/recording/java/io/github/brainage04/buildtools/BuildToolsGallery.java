@@ -33,7 +33,9 @@ public final class BuildToolsGallery implements FabricClientGameTest {
     private static final int DEPTH = 5;
     private static final int HEIGHT = 4;
     private static final BlockPos FAR = NEAR.offset(WIDTH, HEIGHT - 1, DEPTH);
-    private static final Vec3 NEAR_SPOT = Vec3.atBottomCenterOf(NEAR).add(1.5D, 0.0D, -2.5D);
+
+    /** Beside the corner and nearly out of reach, so that most of the house is in the frame. */
+    private static final Vec3 NEAR_SPOT = Vec3.atBottomCenterOf(NEAR).add(-2.6D, 0.0D, -3.7D);
 
     /** Outside the frame, because its beams hide the corner from the inside. */
     private static final Vec3 FAR_SPOT =
@@ -41,17 +43,11 @@ public final class BuildToolsGallery implements FabricClientGameTest {
 
     private static final double EYE_HEIGHT = 1.62D;
 
-    /** From beside a corner, so that the outline shows as a box. */
-    private static final GalleryView CORNER_VIEW =
-            lookingAt(
-                    Vec3.atBottomCenterOf(NEAR).add(-3.5D, 0.0D, -4.0D),
-                    Vec3.atCenterOf(NEAR).add(WIDTH / 2.0D, 1.2D, DEPTH / 2.0D));
-
     private static final int ACTION_BAR_TICKS = 70;
     private static final int ITEM_NAME_TICKS = 45;
     private static final int RESULT_TICKS = 3;
     private static final double MOB_FREE_DISTANCE = 96.0D;
-    private static final String NOTE = "Make this pillar taller";
+    private static final String NOTE = "make this twice as tall";
 
     private NaturalGallery gallery;
 
@@ -76,11 +72,12 @@ public final class BuildToolsGallery implements FabricClientGameTest {
             final boolean edgeZ = pos.getZ() == NEAR.getZ() || pos.getZ() == FAR.getZ();
             final boolean beam = pos.getY() == FAR.getY() && (edgeX || edgeZ);
             final Block block =
-                    edgeX && edgeZ ? Blocks.OAK_LOG : beam ? Blocks.STRIPPED_OAK_LOG : Blocks.AIR;
+                    edgeX && edgeZ
+                            ? Blocks.OAK_LOG
+                            : beam
+                                    ? Blocks.STRIPPED_OAK_LOG
+                                    : pos.getY() == NEAR.getY() ? Blocks.OAK_PLANKS : Blocks.AIR;
             level.setBlockAndUpdate(pos, block.defaultBlockState());
-            if (pos.getY() == NEAR.getY()) {
-                level.setBlockAndUpdate(pos.below(), Blocks.OAK_PLANKS.defaultBlockState());
-            }
         }
         return VIEW;
     }
@@ -99,21 +96,36 @@ public final class BuildToolsGallery implements FabricClientGameTest {
         context.waitTicks(ITEM_NAME_TICKS);
         ClientGameTestCommands.clearChat(context);
 
-        this.click(NEAR_SPOT, NEAR, InputConstants.MOUSE_BUTTON_LEFT);
-        this.click(FAR_SPOT, FAR, InputConstants.MOUSE_BUTTON_RIGHT);
+        this.gallery.onServer(
+                viewer ->
+                        viewer.level()
+                                .getEntitiesOfClass(
+                                        Mob.class,
+                                        viewer.getBoundingBox().inflate(MOB_FREE_DISTANCE))
+                                .forEach(Entity::discard));
+        this.click(
+                NEAR_SPOT,
+                NEAR,
+                Vec3.atCenterOf(NEAR).add(0.0D, 0.35D, 0.0D),
+                InputConstants.MOUSE_BUTTON_LEFT);
+        if (this.gallery.wants("01-first-corner")) {
+            ClientGameTestCommands.clearChat(context);
+            this.gallery.capture("01-first-corner");
+        }
+        this.click(FAR_SPOT, FAR, Vec3.atCenterOf(FAR), InputConstants.MOUSE_BUTTON_RIGHT);
         ClientGameTestCommands.clearChat(context);
         final String copied =
                 context.computeOnClient(client -> client.keyboardHandler.getClipboard());
         ClientGameTestScenes.require(
                 copied.equals(text(NEAR) + " to " + text(FAR)), "Copied " + copied);
-        if (this.gallery.wants("02-copies-the-coordinates")) {
-            this.gallery.capture("02-copies-the-coordinates");
+        if (this.gallery.wants("02-second-corner")) {
+            this.gallery.capture("02-second-corner");
         }
 
         if (this.gallery.wants("03-notes-for-a-spot") || this.gallery.wants("04-note-saved")) {
             // The coordinates above the hotbar fade first, or the chat covers half of them.
             context.waitTicks(ACTION_BAR_TICKS);
-            this.click(FAR_SPOT, FAR, InputConstants.MOUSE_BUTTON_RIGHT);
+            this.click(FAR_SPOT, FAR, Vec3.atCenterOf(FAR), InputConstants.MOUSE_BUTTON_RIGHT);
             context.waitTicks(ACTION_BAR_TICKS);
             context.setScreen(() -> new ChatScreen(NOTE, false));
             context.waitTicks(RESULT_TICKS);
@@ -128,22 +140,6 @@ public final class BuildToolsGallery implements FabricClientGameTest {
             }
             ClientGameTestCommands.clearChat(context);
         }
-
-        if (this.gallery.wants("01-box-between-two-corners")) {
-            this.move(CORNER_VIEW);
-            this.gallery.settle();
-            context.waitTicks(ITEM_NAME_TICKS);
-            this.gallery.onServer(
-                    viewer ->
-                            viewer.level()
-                                    .getEntitiesOfClass(
-                                            Mob.class,
-                                            viewer.getBoundingBox().inflate(MOB_FREE_DISTANCE))
-                                    .forEach(Entity::discard));
-            context.waitTicks(RESULT_TICKS);
-            this.gallery.requireViewer(CORNER_VIEW);
-            this.gallery.capture("01-box-between-two-corners");
-        }
     }
 
     private static GalleryView lookingAt(final Vec3 feet, final Vec3 point) {
@@ -152,8 +148,9 @@ public final class BuildToolsGallery implements FabricClientGameTest {
                 feet, GalleryView.yawTowards(eye, point), GalleryView.pitchTowards(eye, point));
     }
 
-    private void click(final Vec3 spot, final BlockPos target, final int button) {
-        this.move(lookingAt(spot, Vec3.atCenterOf(target)));
+    private void click(
+            final Vec3 spot, final BlockPos target, final Vec3 aim, final int button) {
+        this.move(lookingAt(spot, aim));
         final ClientGameTestContext context = this.gallery.context();
         ClientGameTestPlayerActions.requireLookingAtBlock(context, target);
         ClientGameTestPlayerActions.clickMouse(context, button);
