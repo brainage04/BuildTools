@@ -14,16 +14,16 @@ final class FeedbackMessagesTest {
     @Test
     void promptNamesTheCoordinatesAndTheCancelWord() {
         final String expected =
-                "Enter your feedback on 1 2 3 to 4 5 6 in chat (or 'cancel' to skip):";
+                "[BuildTools] Enter your feedback on 1 2 3 to 4 5 6 in chat, or type 'cancel' to"
+                        + " skip.";
 
-        assertEquals(expected, FeedbackMessages.promptText("1 2 3 to 4 5 6"));
         assertEquals(expected, FeedbackMessages.prompt("1 2 3 to 4 5 6").getString());
     }
 
     @Test
     void singleBlockPromptHasNoRange() {
         assertEquals(
-                "Enter your feedback on -7 64 12 in chat (or 'cancel' to skip):",
+                "[BuildTools] Enter your feedback on -7 64 12 in chat, or type 'cancel' to skip.",
                 FeedbackMessages.prompt("-7 64 12").getString());
     }
 
@@ -31,7 +31,7 @@ final class FeedbackMessagesTest {
     void confirmationShowsTheCountAndThreeClickableActions() {
         final Component added = FeedbackMessages.added(3);
 
-        assertEquals("Added (#3) [Copy All] [Undo] [Clear]", added.getString());
+        assertEquals("[BuildTools] Added (#3) [Copy All] [Undo] [Clear]", added.getString());
         assertEquals(
                 Map.of(
                         "[Copy All]", "/buildtools copy",
@@ -43,17 +43,20 @@ final class FeedbackMessagesTest {
     @Test
     void listLinesAreNumberedFromOne() {
         assertEquals(
-                List.of("#1 - 1 1 1: a", "#2 - 2 2 2 to 3 3 3: b"),
-                FeedbackMessages.numberedLines(List.of("- 1 1 1: a", "- 2 2 2 to 3 3 3: b")));
-        assertEquals(List.of(), FeedbackMessages.numberedLines(List.of()));
+                "[BuildTools] Feedback entries:\n#1 - 1 1 1: a: b\n#2 - 2 2 2 to 3 3 3: c",
+                FeedbackMessages.list(List.of("- 1 1 1: a: b", "- 2 2 2 to 3 3 3: c")).getString());
     }
 
     @Test
     void copiedAndClearedCountsAreSingularOrPlural() {
-        assertEquals("Copied 1 feedback entry", FeedbackMessages.copied(1).getString());
-        assertEquals("Copied 4 feedback entries", FeedbackMessages.copied(4).getString());
-        assertEquals("Cleared 1 feedback entry", FeedbackMessages.cleared(1).getString());
-        assertEquals("Cleared 2 feedback entries", FeedbackMessages.cleared(2).getString());
+        assertEquals(
+                "[BuildTools] Copied 1 feedback entry", FeedbackMessages.copied(1).getString());
+        assertEquals(
+                "[BuildTools] Copied 4 feedback entries", FeedbackMessages.copied(4).getString());
+        assertEquals(
+                "[BuildTools] Cleared 1 feedback entry", FeedbackMessages.cleared(1).getString());
+        assertEquals(
+                "[BuildTools] Cleared 2 feedback entries", FeedbackMessages.cleared(2).getString());
     }
 
     /** Label to command for every sibling of the message that carries a run-command click. */
