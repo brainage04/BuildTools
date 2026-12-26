@@ -30,10 +30,7 @@ public final class WandHandler {
 
     public void toggleWandMode() {
         this.wandMode = !this.wandMode;
-        sendMessage(
-                this.wandMode
-                        ? "Wand mode: ON (use an empty hand)"
-                        : "Wand mode: OFF");
+        sendMessage(this.wandMode ? "Wand mode: ON (use an empty hand)" : "Wand mode: OFF");
     }
 
     public void clearSelection() {
