@@ -43,6 +43,11 @@ public final class BuildToolsShowcase {
     private static final int SCENE_SETTLE_TICKS = 8;
 
     private static final int SCENE_START_TICKS = 6;
+    private static final int CHAT_OPEN_TICKS = 4;
+
+    /** The camera has come down and stands still. */
+    private static final int SNEAK_TICKS = 14;
+
     private static final int READ_TICKS = 25;
     private static final int TURN_TICKS = 12;
     private static final int PASTED_TICKS = 14;
@@ -270,8 +275,9 @@ public final class BuildToolsShowcase {
                 player -> this.place(player, this.viewSpot, NORTH, LOOK_UP),
                 () -> {
                     this.context.getInput().holdShift();
-                    this.context.waitTicks(RESULT_TICKS);
+                    this.rest(SNEAK_TICKS);
                     ClientGameTestPlayerActions.click(this.context, options -> options.keyUse);
+                    this.rest(RESULT_TICKS);
                     this.context.getInput().releaseShift();
                 });
         this.scene(
@@ -395,7 +401,7 @@ public final class BuildToolsShowcase {
     private void openChat() {
         this.context.getInput().pressKey(options -> options.keyChat);
         this.context.waitForScreen(ChatScreen.class);
-        this.rest(SCENE_START_TICKS);
+        this.context.waitTicks(CHAT_OPEN_TICKS);
     }
 
     private void rest(final int ticks) {
