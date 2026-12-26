@@ -32,7 +32,7 @@ public final class WandHandler {
         this.wandMode = !this.wandMode;
         sendMessage(
                 this.wandMode
-                        ? "Wand mode: ON (an empty hand or a held breeze rod is the wand)"
+                        ? "Wand mode: ON (use an empty hand)"
                         : "Wand mode: OFF");
     }
 
