@@ -58,8 +58,8 @@ public final class BuildToolsShowcase {
     private static final float NORTH = 180.0F;
     private static final float LOOK_DOWN = 15.0F;
 
-    /** Up at the sky, away from every block. */
-    private static final float LOOK_UP = -30.0F;
+    /** Over the frame at the sky, away from every block. */
+    private static final float LOOK_UP = -8.0F;
 
     private static final int HAND_SLOT = 1;
     private static final int BRICK_SLOT = 2;
