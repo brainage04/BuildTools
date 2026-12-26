@@ -216,8 +216,12 @@ public final class BuildToolsShowcase {
                 "It suggests your earlier notes, and Tab completes them",
                 player -> this.place(player, this.nearSpot, this.nearTop),
                 () -> {
+                    ClientGameTestStages.allowSetting(
+                            this.context, "autoSuggestions", "The mod suggests earlier notes");
+                    this.showSuggestions(true);
                     this.clickBlock(this.nearTop, InputConstants.MOUSE_BUTTON_LEFT);
                     this.typeNote(NOTE.substring(0, NOTE_START), true);
+                    this.showSuggestions(false);
                 });
         this.scene(
                 "copy",
@@ -379,8 +383,13 @@ public final class BuildToolsShowcase {
     }
 
     private void command(final String command) {
-        ClientGameTestStages.hold(
-                () -> ClientGameTestCommands.typeCommand(this.context, command));
+        ClientGameTestStages.hold(() -> ClientGameTestCommands.typeCommand(this.context, command));
+    }
+
+    private void showSuggestions(final boolean shown) {
+        this.context.runOnClient(
+                // film-setting: only the scene about suggestions shows them
+                client -> client.options.autoSuggestions().set(shown));
     }
 
     private void openChat() {
@@ -399,8 +408,7 @@ public final class BuildToolsShowcase {
 
     /** Looks at the block before the scene starts, so the camera stays still in it. */
     private void place(final ServerPlayer player, final Vec3 position, final BlockPos target) {
-        final Vec3 way =
-                Vec3.atCenterOf(target).subtract(position.add(0.0D, EYE_HEIGHT, 0.0D));
+        final Vec3 way = Vec3.atCenterOf(target).subtract(position.add(0.0D, EYE_HEIGHT, 0.0D));
         this.place(
                 player,
                 position,
@@ -412,14 +420,7 @@ public final class BuildToolsShowcase {
             final ServerPlayer player, final Vec3 position, final float yaw, final float pitch) {
         this.buildFrame(player.level());
         player.teleportTo(
-                player.level(),
-                position.x,
-                position.y,
-                position.z,
-                Set.of(),
-                yaw,
-                pitch,
-                true);
+                player.level(), position.x, position.y, position.z, Set.of(), yaw, pitch, true);
         player.setDeltaMovement(Vec3.ZERO);
     }
 
