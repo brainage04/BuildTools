@@ -162,7 +162,6 @@ public final class BuildToolsShowcase {
                 },
                 () -> {
                     this.clickBlock(this.near, InputConstants.MOUSE_BUTTON_LEFT);
-                    this.rest(RESULT_TICKS);
                     this.checkBlock(this.near, false);
                 });
         this.scene(
@@ -197,6 +196,8 @@ public final class BuildToolsShowcase {
                     ClientGameTestPlayerActions.turnTowards(
                             this.context, this.farSpot.add(0.0D, EYE_HEIGHT, 0.0D), TURN_TICKS);
                     ClientGameTestPlayerActions.walkTo(this.context, this.farSpot, 0.4D);
+                    ClientGameTestPlayerActions.turnTowards(
+                            this.context, Vec3.atCenterOf(this.far), TURN_TICKS);
                     this.clickBlock(this.far, InputConstants.MOUSE_BUTTON_RIGHT);
                     this.checkClipboard(this.range());
                 });
@@ -332,7 +333,6 @@ public final class BuildToolsShowcase {
     }
 
     private void clickBlock(final BlockPos pos, final int button) {
-        ClientGameTestPlayerActions.turnTowards(this.context, Vec3.atCenterOf(pos), TURN_TICKS);
         ClientGameTestPlayerActions.requireLookingAtBlock(this.context, pos);
         ClientGameTestPlayerActions.clickMouse(this.context, button);
         this.context.waitTicks(RESULT_TICKS);
