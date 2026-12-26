@@ -7,13 +7,16 @@ import org.jetbrains.annotations.Nullable;
 
 /** The in-game feedback buffer: one line per entry, copied to the system clipboard as one text. */
 public final class FeedbackClipboard {
+    /** Stands between the coordinates of an entry and its text. */
+    static final String TEXT_SEPARATOR = ": ";
+
     private static final String LINE_SEPARATOR = "\n";
 
     private final List<String> entries = new ArrayList<>();
 
     /** Formats one entry as {@code "- <coords>: <feedback>"}. */
     public static String formatEntry(final String coords, final String feedback) {
-        return "- " + coords + ": " + feedback;
+        return "- " + coords + TEXT_SEPARATOR + feedback;
     }
 
     /** Appends the entry and returns how many entries the buffer holds now. */

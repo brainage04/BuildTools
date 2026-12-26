@@ -73,9 +73,7 @@ public final class FeedbackHandler {
             this.sendChat(FeedbackMessages.empty());
             return;
         }
-        for (final String line : FeedbackMessages.numberedLines(clipboard.entries())) {
-            this.sendChat(Component.literal(line));
-        }
+        this.sendChat(FeedbackMessages.list(clipboard.entries()));
     }
 
     public void undo() {

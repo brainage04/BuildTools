@@ -1,7 +1,7 @@
 package io.github.brainage04.buildtools.feedback;
 
+import io.github.brainage04.buildtools.BuildTools;
 import io.github.brainage04.buildtools.BuildToolsCommand;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
@@ -19,88 +19,99 @@ public enum FeedbackMessages {
 
     private static final String PROMPT_PREFIX = "Enter your feedback on ";
     private static final String PROMPT_SUFFIX =
-            " in chat (or '" + FeedbackSession.CANCEL_WORD + "' to skip):";
+            " in chat, or type '" + FeedbackSession.CANCEL_WORD + "' to skip.";
 
-    /** The plain text of the prompt printed after every wand selection. */
-    public static String promptText(final String coords) {
-        return PROMPT_PREFIX + coords + PROMPT_SUFFIX;
-    }
-
+    /** The question after every wand selection. */
     public static Component prompt(final String coords) {
-        return Component.literal(PROMPT_PREFIX)
-                .withStyle(ChatFormatting.YELLOW)
-                .append(Component.literal(coords).withStyle(ChatFormatting.AQUA))
-                .append(Component.literal(PROMPT_SUFFIX).withStyle(ChatFormatting.YELLOW));
+        return labelled(
+                Component.literal(PROMPT_PREFIX + coords + PROMPT_SUFFIX)
+                        .withStyle(ChatFormatting.WHITE));
     }
 
     /** {@code Added (#N) [Copy All] [Undo] [Clear]}, each bracketed label a click action. */
     public static Component added(final int count) {
-        return Component.literal("Added (#" + count + ")")
-                .withStyle(ChatFormatting.GREEN)
+        return labelled(Component.literal("Added (#" + count + ")").withStyle(ChatFormatting.GREEN))
                 .append(" ")
                 .append(
                         action(
                                 COPY_ALL_LABEL,
                                 BuildToolsCommand.COPY,
-                                "Copy every feedback entry to the clipboard",
-                                ChatFormatting.AQUA))
+                                "Copy every feedback entry to the clipboard"))
                 .append(" ")
                 .append(
                         action(
                                 UNDO_LABEL,
                                 BuildToolsCommand.UNDO,
-                                "Remove the last feedback entry",
-                                ChatFormatting.YELLOW))
+                                "Remove the last feedback entry"))
                 .append(" ")
                 .append(
                         action(
                                 CLEAR_LABEL,
                                 BuildToolsCommand.CLEAR,
-                                "Remove every feedback entry",
-                                ChatFormatting.RED));
+                                "Remove every feedback entry"));
     }
 
     public static Component skipped() {
-        return Component.literal("Feedback skipped").withStyle(ChatFormatting.GRAY);
+        return labelled(Component.literal("Feedback skipped").withStyle(ChatFormatting.WHITE));
     }
 
     public static Component copied(final int count) {
-        return Component.literal("Copied " + plural(count, "feedback entry", "feedback entries"))
-                .withStyle(ChatFormatting.GREEN);
+        return labelled(
+                Component.literal("Copied " + plural(count, "feedback entry", "feedback entries"))
+                        .withStyle(ChatFormatting.GREEN));
     }
 
     public static Component empty() {
-        return Component.literal("No feedback entries yet").withStyle(ChatFormatting.GRAY);
+        return labelled(
+                Component.literal("No feedback entries yet").withStyle(ChatFormatting.WHITE));
     }
 
     public static Component undone(final int remaining) {
-        return Component.literal("Removed the last feedback entry (" + remaining + " left)")
-                .withStyle(ChatFormatting.YELLOW);
+        return labelled(
+                Component.literal("Removed the last feedback entry (" + remaining + " left)")
+                        .withStyle(ChatFormatting.GREEN));
     }
 
     public static Component cleared(final int removed) {
-        return Component.literal("Cleared " + plural(removed, "feedback entry", "feedback entries"))
-                .withStyle(ChatFormatting.YELLOW);
+        return labelled(
+                Component.literal(
+                                "Cleared " + plural(removed, "feedback entry", "feedback entries"))
+                        .withStyle(ChatFormatting.GREEN));
     }
 
     /** One line per entry, numbered from 1: {@code #1 - X Y Z: text}. */
-    public static List<String> numberedLines(final List<String> entries) {
-        final List<String> lines = new ArrayList<>(entries.size());
+    public static Component list(final List<String> entries) {
+        final MutableComponent list =
+                labelled(Component.literal("Feedback entries:").withStyle(ChatFormatting.GRAY));
         for (int index = 0; index < entries.size(); index++) {
-            lines.add("#" + (index + 1) + " " + entries.get(index));
+            final String entry = entries.get(index);
+            final int text =
+                    entry.indexOf(FeedbackClipboard.TEXT_SEPARATOR)
+                            + FeedbackClipboard.TEXT_SEPARATOR.length();
+            list.append(
+                            Component.literal("\n#" + (index + 1) + " " + entry.substring(0, text))
+                                    .withStyle(ChatFormatting.GRAY))
+                    .append(
+                            Component.literal(entry.substring(text))
+                                    .withStyle(ChatFormatting.WHITE));
         }
-        return lines;
+        return list;
+    }
+
+    private static MutableComponent labelled(final Component message) {
+        return Component.empty()
+                .append(
+                        Component.literal("[" + BuildTools.MOD_NAME + "] ")
+                                .withStyle(ChatFormatting.GRAY))
+                .append(message);
     }
 
     private static MutableComponent action(
-            final String label,
-            final String subcommand,
-            final String hover,
-            final ChatFormatting color) {
+            final String label, final String subcommand, final String hover) {
         return Component.literal(label)
                 .withStyle(
                         style ->
-                                style.withColor(color)
+                                style.withColor(ChatFormatting.AQUA)
                                         .withClickEvent(
                                                 new ClickEvent.RunCommand(
                                                         BuildToolsCommand.commandLine(subcommand)))

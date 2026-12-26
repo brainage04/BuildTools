@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 /** The mod's parts. A loader registers the key and the command, and forwards its events here. */
 public final class BuildTools {
     public static final String MOD_ID = "buildtools";
+    public static final String MOD_NAME = "BuildTools";
     public static final KeyMapping TOGGLE_WAND_MODE =
             new KeyMapping(
                     "key.buildtools.toggle_wand_mode",
