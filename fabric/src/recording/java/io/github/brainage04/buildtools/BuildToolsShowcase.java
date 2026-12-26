@@ -6,6 +6,7 @@ import io.github.brainage04.minecraftmodconventions.ClientGameTestPlayerActions;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestRecorder;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestServers;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestStages;
+import io.github.brainage04.minecraftmodconventions.ClientGameTestTyping;
 import io.github.brainage04.minecraftmodconventions.ClientGameTestWaits;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -17,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -43,7 +45,7 @@ public final class BuildToolsShowcase {
     private static final int SCENE_START_TICKS = 6;
     private static final int READ_TICKS = 25;
     private static final int TURN_TICKS = 12;
-    private static final int TYPED_TICKS = 14;
+    private static final int PASTED_TICKS = 14;
     private static final int RESULT_TICKS = 3;
     private static final double SIDE_DISTANCE = 50.0D;
     private static final int PILLAR_HEIGHT = 3;
@@ -156,7 +158,7 @@ public final class BuildToolsShowcase {
                 player -> {
                     player.setGameMode(GameType.CREATIVE);
                     player.getInventory().clearContent();
-                    this.place(player, this.nearSpot);
+                    this.place(player, this.nearSpot, this.near);
                 },
                 () -> {
                     this.clickBlock(this.near, InputConstants.MOUSE_BUTTON_LEFT);
@@ -167,12 +169,9 @@ public final class BuildToolsShowcase {
                 "wand",
                 "Take the wand",
                 "/buildtools wand puts it in your hand",
-                player -> this.place(player, this.nearSpot),
+                player -> this.place(player, this.nearSpot, this.near),
                 () -> {
-                    ClientGameTestStages.hold(
-                            () ->
-                                    ClientGameTestCommands.typeCommand(
-                                            this.context, "buildtools wand", TYPED_TICKS));
+                    this.command("buildtools wand");
                     this.context.waitTicks(RESULT_TICKS);
                     check(
                             this.context.computeOnClient(
@@ -185,8 +184,12 @@ public final class BuildToolsShowcase {
                 "corners",
                 "Mark both corners",
                 "Left-click one corner and right-click the other, and nothing breaks",
-                player -> this.place(player, this.nearSpot),
+                player -> this.place(player, this.nearSpot, this.near),
                 () -> {
+                    ClientGameTestStages.allowWalk(
+                            this.context, "The corners are farther apart than the player reaches");
+                    ClientGameTestStages.allowTurn(
+                            this.context, "The player looks at each corner to click it");
                     this.clickBlock(this.near, InputConstants.MOUSE_BUTTON_LEFT);
                     this.checkClipboard(text(this.near));
                     this.checkBlock(this.near, true);
@@ -201,7 +204,7 @@ public final class BuildToolsShowcase {
                 "feedback",
                 "Note it down",
                 "After a click, your next chat message is a note on that spot, and only you see it",
-                player -> this.place(player, this.farSpot),
+                player -> this.place(player, this.farSpot, this.far),
                 () -> {
                     this.clickBlock(this.far, InputConstants.MOUSE_BUTTON_RIGHT);
                     this.rest(READ_TICKS);
@@ -211,7 +214,7 @@ public final class BuildToolsShowcase {
                 "again",
                 "Same note again",
                 "It suggests your earlier notes, and Tab completes them",
-                player -> this.place(player, this.nearSpot),
+                player -> this.place(player, this.nearSpot, this.nearTop),
                 () -> {
                     this.clickBlock(this.nearTop, InputConstants.MOUSE_BUTTON_LEFT);
                     this.typeNote(NOTE.substring(0, NOTE_START), true);
@@ -222,10 +225,7 @@ public final class BuildToolsShowcase {
                 "/buildtools copy puts the whole list on your clipboard",
                 player -> this.place(player, this.viewSpot),
                 () -> {
-                    ClientGameTestStages.hold(
-                            () ->
-                                    ClientGameTestCommands.typeCommand(
-                                            this.context, "buildtools copy", TYPED_TICKS));
+                    this.command("buildtools copy");
                     this.context.waitTicks(RESULT_TICKS);
                     final String copied =
                             this.context.computeOnClient(
@@ -243,16 +243,18 @@ public final class BuildToolsShowcase {
                 "Paste the coordinates in chat, a command or anywhere else",
                 player -> this.place(player, this.viewSpot),
                 () -> {
-                    this.context.setScreen(() -> new ChatScreen("", false));
-                    this.rest(SCENE_START_TICKS);
+                    this.openChat();
+                    ClientGameTestStages.allowInstantText(
+                            this.context, this.range(), "The player pastes the coordinates");
                     // The GameTest's key presses carry no Ctrl, so the clipboard's text goes in
                     // here.
                     this.context
                             .getInput()
+                            // film-setting: a paste arrives at once
                             .typeChars(
                                     this.context.computeOnClient(
                                             client -> client.keyboardHandler.getClipboard()));
-                    this.rest(TYPED_TICKS);
+                    this.rest(PASTED_TICKS);
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                     ClientGameTestCommands.awaitChat(this.context, this.range());
                 });
@@ -260,9 +262,8 @@ public final class BuildToolsShowcase {
                 "clear",
                 "Start over",
                 "Sneak and right-click the air, or use /buildtools deselect",
-                player -> this.place(player, this.viewSpot),
+                player -> this.place(player, this.viewSpot, NORTH, LOOK_UP),
                 () -> {
-                    ClientGameTestPlayerActions.turnPitch(this.context, LOOK_UP, TURN_TICKS);
                     this.context.getInput().holdShift();
                     this.context.waitTicks(RESULT_TICKS);
                     ClientGameTestPlayerActions.click(this.context, options -> options.keyUse);
@@ -275,7 +276,7 @@ public final class BuildToolsShowcase {
                 player -> {
                     player.getInventory()
                             .setItem(BRICK_SLOT, new ItemStack(Items.STONE_BRICKS, 64));
-                    this.place(player, this.nearSpot);
+                    this.place(player, this.nearSpot, this.nearTop);
                 },
                 () -> {
                     this.context.getInput().pressKey(options -> options.keyHotbarSlots[HAND_SLOT]);
@@ -291,7 +292,7 @@ public final class BuildToolsShowcase {
                 "build",
                 "Keep building",
                 "In wand mode every other item still works as usual",
-                player -> this.place(player, this.nearSpot),
+                player -> this.place(player, this.nearSpot, this.near),
                 () -> {
                     this.context.getInput().pressKey(options -> options.keyHotbarSlots[BRICK_SLOT]);
                     this.rest(SCENE_START_TICKS);
@@ -312,13 +313,12 @@ public final class BuildToolsShowcase {
     private void typeNote(final String typed, final boolean complete) {
         ClientGameTestStages.hold(
                 () -> {
-                    this.context.setScreen(() -> new ChatScreen("", false));
-                    for (final char letter : typed.toCharArray()) {
-                        this.context.getInput().typeChar(letter);
-                        this.context.waitTick();
-                    }
+                    this.openChat();
+                    ClientGameTestTyping.type(this.context, typed);
                     this.context.waitTicks(READ_TICKS);
                     if (complete) {
+                        ClientGameTestStages.allowInstantText(
+                                this.context, NOTE, "Tab completes the earlier note");
                         this.context.getInput().pressKey(InputConstants.KEY_TAB);
                         this.context.waitTicks(READ_TICKS);
                     }
@@ -372,8 +372,21 @@ public final class BuildToolsShowcase {
         final String id = "buildtools." + name;
         ClientGameTestStages.markStage(id);
         ClientGameTestRecorder.showStep(this.context, id, title, subtitle);
+        ClientGameTestStages.allowNewStart(
+                this.context, "Each scene starts within reach of the corner it needs");
         play.run();
         ClientGameTestStages.endStage(this.context, id);
+    }
+
+    private void command(final String command) {
+        ClientGameTestStages.hold(
+                () -> ClientGameTestCommands.typeCommand(this.context, command));
+    }
+
+    private void openChat() {
+        this.context.getInput().pressKey(options -> options.keyChat);
+        this.context.waitForScreen(ChatScreen.class);
+        this.rest(SCENE_START_TICKS);
     }
 
     private void rest(final int ticks) {
@@ -381,6 +394,22 @@ public final class BuildToolsShowcase {
     }
 
     private void place(final ServerPlayer player, final Vec3 position) {
+        this.place(player, position, NORTH, LOOK_DOWN);
+    }
+
+    /** Looks at the block before the scene starts, so the camera stays still in it. */
+    private void place(final ServerPlayer player, final Vec3 position, final BlockPos target) {
+        final Vec3 way =
+                Vec3.atCenterOf(target).subtract(position.add(0.0D, EYE_HEIGHT, 0.0D));
+        this.place(
+                player,
+                position,
+                (float) (Mth.atan2(way.z, way.x) * Mth.RAD_TO_DEG) - 90.0F,
+                (float) (-Mth.atan2(way.y, way.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    private void place(
+            final ServerPlayer player, final Vec3 position, final float yaw, final float pitch) {
         this.buildFrame(player.level());
         player.teleportTo(
                 player.level(),
@@ -388,8 +417,8 @@ public final class BuildToolsShowcase {
                 position.y,
                 position.z,
                 Set.of(),
-                NORTH,
-                LOOK_DOWN,
+                yaw,
+                pitch,
                 true);
         player.setDeltaMovement(Vec3.ZERO);
     }
