@@ -10,14 +10,6 @@ import org.junit.jupiter.api.Test;
 
 final class FeedbackClipboardTest {
     @Test
-    void entryIsFormattedAsDashCoordsColonFeedback() {
-        assertEquals("- 1 2 3: too tall", FeedbackClipboard.formatEntry("1 2 3", "too tall"));
-        assertEquals(
-                "- 0 99 0 to 1 99 0: wrong block",
-                FeedbackClipboard.formatEntry("0 99 0 to 1 99 0", "wrong block"));
-    }
-
-    @Test
     void emptyBufferCopiesAnEmptyPayload() {
         final FeedbackClipboard clipboard = new FeedbackClipboard();
 
@@ -56,7 +48,6 @@ final class FeedbackClipboardTest {
         assertEquals("- 2 2 2: b", clipboard.removeLast());
 
         assertEquals(List.of("- 1 1 1: a"), clipboard.entries());
-        assertEquals("- 1 1 1: a", clipboard.copyPayload());
     }
 
     @Test

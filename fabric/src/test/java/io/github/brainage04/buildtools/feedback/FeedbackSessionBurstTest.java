@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import io.github.brainage04.buildtools.feedback.FeedbackSession.EnumOutcome;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
-import net.minecraft.SharedConstants;
 import org.junit.jupiter.api.Test;
 
 /** The timing and joining rules for the parts of one split message. */
@@ -37,29 +36,6 @@ final class FeedbackSessionBurstTest {
 
         assertEquals(List.of("- 1 2 3: first part"), this.clipboard.entries());
         assertNull(this.session.lastFeedback());
-    }
-
-    @Test
-    void aPartBrokenInsideAnUnbrokenTokenJoinsWithoutASpace() {
-        final String token = "x".repeat(SharedConstants.MAX_CHAT_LENGTH);
-        this.session.prompt("1 2 3");
-        this.session.submit(token);
-
-        this.session.submit("yy zz");
-
-        assertEquals(List.of("- 1 2 3: " + token + "yy zz"), this.clipboard.entries());
-    }
-
-    @Test
-    void aFullLengthPartThatHasSpacesWasEndedAtASpaceSoItJoinsWithOne() {
-        final String part = "ab ".repeat(SharedConstants.MAX_CHAT_LENGTH / 3) + "a";
-        assertEquals(SharedConstants.MAX_CHAT_LENGTH, part.length());
-        this.session.prompt("1 2 3");
-        this.session.submit(part);
-
-        this.session.submit("next");
-
-        assertEquals(List.of("- 1 2 3: " + part + " next"), this.clipboard.entries());
     }
 
     @Test

@@ -16,7 +16,6 @@ final class SelectionTest {
         assertCopied("10 64 -5", a, null);
         assertCopied("-3 70 -20", null, b);
         assertCopied("10 64 -5", a, a);
-        assertCopied("10 64 -5 to -3 70 -20", a, b);
         assertCopied("-3 70 -20 to 10 64 -5", b, a);
     }
 

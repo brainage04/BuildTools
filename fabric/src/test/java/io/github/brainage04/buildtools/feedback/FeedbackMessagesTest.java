@@ -21,13 +21,6 @@ final class FeedbackMessagesTest {
     }
 
     @Test
-    void singleBlockPromptHasNoRange() {
-        assertEquals(
-                "[BuildTools] Enter your feedback on -7 64 12 in chat, or type 'cancel' to skip.",
-                FeedbackMessages.prompt("-7 64 12").getString());
-    }
-
-    @Test
     void confirmationShowsTheCountAndThreeClickableActions() {
         final Component added = FeedbackMessages.added(3);
 

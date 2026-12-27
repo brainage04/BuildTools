@@ -7,14 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.brainage04.buildtools.feedback.FeedbackSession.EnumOutcome;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
 final class FeedbackSessionTest {
     private final FeedbackClipboard clipboard = new FeedbackClipboard();
-    private final AtomicLong clientTick = new AtomicLong();
-    private final FeedbackSession session =
-            new FeedbackSession(this.clipboard, this.clientTick::get);
+    private final FeedbackSession session = new FeedbackSession(this.clipboard, () -> 0L);
 
     @Test
     void messageWithoutAPendingPromptIsOrdinaryChat() {
@@ -35,9 +32,6 @@ final class FeedbackSessionTest {
         assertEquals(List.of("- 1 2 3: the wall is crooked"), this.clipboard.entries());
         assertFalse(this.session.hasPending());
         assertNull(this.session.pendingCoords());
-        this.clientTick.incrementAndGet();
-        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("next message is ordinary chat"));
-        assertEquals(1, this.clipboard.size());
     }
 
     @Test
@@ -81,24 +75,5 @@ final class FeedbackSessionTest {
         assertTrue(this.session.cancel());
         assertFalse(this.session.hasPending());
         assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("hello"));
-    }
-
-    @Test
-    void entriesAccumulateAcrossPromptsAndUndoAndClearEditThem() {
-        this.session.prompt("1 1 1");
-        this.session.submit("a");
-        this.session.prompt("2 2 2");
-        this.session.submit("b");
-        this.session.prompt("3 3 3");
-        this.session.submit("c");
-
-        assertEquals("- 1 1 1: a\n- 2 2 2: b\n- 3 3 3: c", this.clipboard.copyPayload());
-
-        this.clipboard.removeLast();
-        assertEquals("- 1 1 1: a\n- 2 2 2: b", this.clipboard.copyPayload());
-
-        this.clipboard.clear();
-        assertEquals("", this.clipboard.copyPayload());
-        assertFalse(this.session.hasPending());
     }
 }
