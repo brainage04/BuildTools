@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "buildtools-gametest",
+  "version": "${mod_version}",
+  "name": "BuildTools Game Tests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "io.github.brainage04.buildtools.BuildToolsClientGameTest"
+    ]
+  }
+}
