@@ -160,7 +160,7 @@ final class FeedbackSteps {
                             NOTE_START
                                     .chars()
                                     .forEach(letter -> chat.charTyped(new CharacterEvent(letter)));
-                            chat.keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0));
+                            chat.keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0, false));
                             final String typed =
                                     chat.children().stream()
                                             .filter(EditBox.class::isInstance)
