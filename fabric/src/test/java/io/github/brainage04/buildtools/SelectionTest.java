@@ -1,7 +1,9 @@
 package io.github.brainage04.buildtools;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
+import io.github.brainage04.buildtools.feedback.FeedbackHandler;
 import net.minecraft.core.BlockPos;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,20 @@ final class SelectionTest {
         selection.setPos1(new BlockPos(5, 5, 5));
 
         assertEquals("5 5 5", selection.clipboardText());
+    }
+
+    @Test
+    void clearingTheSelectionOnDisconnectLeavesNoCorners() {
+        final Selection selection = new Selection();
+        selection.setPos1(new BlockPos(1, 2, 3));
+        selection.setPos2(new BlockPos(4, 5, 6));
+        final WandHandler wand = new WandHandler(selection, new FeedbackHandler());
+
+        wand.reset();
+
+        assertNull(selection.pos1());
+        assertNull(selection.pos2());
+        assertNull(selection.clipboardText());
     }
 
     @Test

@@ -84,12 +84,30 @@ public final class BuildToolsClientGameTest implements FabricClientGameTest {
             assertClipboard(context, BLOCK_B_TEXT);
             assertBlock(context, BLOCK_B);
 
+            context.getInput().lookAt(0.0F, -90.0F);
+            context.waitTicks(5);
+            context.getInput().holdShift();
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.getInput().releaseShift();
+            context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_A);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_A_TEXT);
+
             context.runOnClient(
                     client ->
                             client.player
                                     .getInventory()
                                     .setItem(1, new ItemStack(Items.BREEZE_ROD)));
             context.waitTicks(5);
+            context.getInput().lookAt(BLOCK_B);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            assertClipboard(context, BLOCK_B_TEXT + " to " + BLOCK_A_TEXT);
             context.getInput().lookAt(BLOCK_A);
             context.waitTicks(5);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);

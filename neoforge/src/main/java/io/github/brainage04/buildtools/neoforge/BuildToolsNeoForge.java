@@ -36,8 +36,7 @@ public final class BuildToolsNeoForge {
                     }
                 });
         NeoForge.EVENT_BUS.addListener(
-                ClientPlayerNetworkEvent.LoggingOut.class,
-                event -> BuildTools.FEEDBACK.disconnect());
+                ClientPlayerNetworkEvent.LoggingOut.class, event -> BuildTools.disconnect());
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> BuildTools.tick());
         NeoForge.EVENT_BUS.addListener(
                 RegisterClientCommandsEvent.class,

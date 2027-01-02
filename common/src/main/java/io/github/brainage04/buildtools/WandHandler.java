@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
 
 /**
  * Turns wand clicks into selection changes and clipboard copies.
@@ -37,6 +38,12 @@ public final class WandHandler {
         this.selection.clear();
         sendMessage("Selection cleared");
         this.feedback.cancelPrompt();
+    }
+
+    /** Drops the selection and wand mode without messages, for leaving a world. */
+    public void reset() {
+        this.selection.clear();
+        this.wandMode = false;
     }
 
     /** Puts a tagged wand in the selected hotbar slot, which only Creative mode can do. */
@@ -81,7 +88,7 @@ public final class WandHandler {
     }
 
     public boolean useItem(final Player player, final Level level, final InteractionHand hand) {
-        if (!player.isShiftKeyDown() || !this.isWandClick(player, level, hand)) {
+        if (!player.isShiftKeyDown() || !this.isWandClick(player, level, hand) || !isAirClick()) {
             return false;
         }
         this.clearSelection();
@@ -91,8 +98,14 @@ public final class WandHandler {
     private boolean isWandClick(
             final Player player, final Level level, final InteractionHand hand) {
         return level.isClientSide()
+                && !player.isSpectator()
                 && hand == InteractionHand.MAIN_HAND
                 && WandUtil.isWand(player.getMainHandItem(), this.wandMode);
+    }
+
+    private static boolean isAirClick() {
+        final HitResult hit = Minecraft.getInstance().hitResult;
+        return hit == null || hit.getType() == HitResult.Type.MISS;
     }
 
     private void copyAndAnnounce(final String singleCornerPrefix) {

@@ -30,4 +30,10 @@ public final class BuildTools {
             WAND.toggleWandMode();
         }
     }
+
+    /** Drops every piece of state that belongs to the world being left. */
+    public static void disconnect() {
+        WAND.reset();
+        FEEDBACK.disconnect();
+    }
 }

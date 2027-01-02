@@ -33,6 +33,7 @@ public final class FeedbackHandler {
     }
 
     public void disconnect() {
+        // Keep the user's notes until explicitly cleared, even after a dropped connection.
         this.session.cancel();
     }
 
@@ -82,7 +83,7 @@ public final class FeedbackHandler {
 
     public void undo() {
         final FeedbackClipboard clipboard = this.session.clipboard();
-        if (clipboard.removeLast() == null) {
+        if (this.session.undo() == null) {
             this.sendChat(FeedbackMessages.empty());
             return;
         }
@@ -90,7 +91,7 @@ public final class FeedbackHandler {
     }
 
     public void clear() {
-        final int removed = this.session.clipboard().clear();
+        final int removed = this.session.clear();
         if (removed == 0) {
             this.sendChat(FeedbackMessages.empty());
             return;

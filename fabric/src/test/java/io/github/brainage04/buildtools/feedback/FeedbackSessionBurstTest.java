@@ -62,6 +62,31 @@ final class FeedbackSessionBurstTest {
     }
 
     @Test
+    void undoDoesNotLetAnotherPartOverwriteAnOlderNote() {
+        this.session.prompt("1 2 3");
+        this.session.submit("keep");
+        this.session.prompt("4 5 6");
+        this.session.submit("discard");
+        this.session.undo();
+
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("ordinary chat"));
+        assertEquals(List.of("- 1 2 3: keep"), this.clipboard.entries());
+    }
+
+    @Test
+    void clearingNotesEndsTheBurstButDoesNotCancelANewPrompt() {
+        this.session.prompt("1 2 3");
+        this.session.submit("discard");
+        this.session.clear();
+        assertEquals(EnumOutcome.NOT_PENDING, this.session.submit("chat"));
+
+        this.session.prompt("4 5 6");
+        this.session.clear();
+        assertEquals(EnumOutcome.ADDED, this.session.submit("new"));
+        assertEquals(List.of("- 4 5 6: new"), this.clipboard.entries());
+    }
+
+    @Test
     void cancellingEndsTheBurst() {
         this.session.prompt("1 2 3");
         this.session.submit("one");

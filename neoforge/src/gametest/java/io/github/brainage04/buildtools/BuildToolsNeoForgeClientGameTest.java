@@ -135,7 +135,18 @@ public final class BuildToolsNeoForgeClientGameTest {
                     ask(client, c -> c.level.getBlockState(BLOCK_A).is(Blocks.STONE)),
                     "an empty hand leaves the block in wand mode");
 
+            look(client, SKY);
+            sneak(client, true);
+            click(client, ask(client, c -> c.options.keyUse));
+            sneak(client, false);
+            look(client, CHEST);
+            click(client, ask(client, c -> c.options.keyUse));
+            check(
+                    "1 99 0".equals(clipboard(client)),
+                    "sneak clicking the air with an empty wand hand clears Pos 1");
+
             ask(client, c -> c.player.getInventory().add(new ItemStack(Items.BREEZE_ROD)));
+            look(client, BLOCK_A);
             click(client, ask(client, c -> c.options.keyUse));
             check(
                     "0 99 0".equals(clipboard(client)),

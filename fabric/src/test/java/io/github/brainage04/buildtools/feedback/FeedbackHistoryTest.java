@@ -145,6 +145,31 @@ final class FeedbackHistoryTest {
     }
 
     @Test
+    void replaceLastRanksAnEarlierRepeatedTextByItsEarlierOccurrence() {
+        this.history.record("round the bottom");
+        this.history.record("round the roof");
+        this.history.record("round the bottom");
+
+        this.history.replaceLast("round the rim");
+
+        assertEquals(
+                List.of("round the rim", "round the roof", "round the bottom"),
+                texts(this.history.completions("round")));
+    }
+
+    @Test
+    void replaceLastRestoresTheEarlierOccurrencesSpelling() {
+        this.history.record("round THE bottom");
+        this.history.record("round the bottom");
+
+        this.history.replaceLast("round the roof");
+
+        assertEquals(
+                List.of("round the roof", "round THE bottom"),
+                texts(this.history.completions("round")));
+    }
+
+    @Test
     void keepsOnlyTheNewestEntriesAndRewritesAnOversizedFile() throws IOException {
         final List<String> lines = new ArrayList<>();
         for (int index = 0; index < FeedbackHistory.MAX_ENTRIES + 5; index++) {

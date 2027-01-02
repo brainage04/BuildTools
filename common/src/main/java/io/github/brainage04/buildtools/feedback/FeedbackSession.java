@@ -68,8 +68,27 @@ public final class FeedbackSession {
     public boolean cancel() {
         final boolean wasPending = this.pendingCoords != null;
         this.pendingCoords = null;
-        this.entryFeedback = null;
+        this.endBurst();
         return wasPending;
+    }
+
+    // A removed entry cannot accept another part, even on the same tick. Keep any new prompt.
+    @Nullable
+    String undo() {
+        this.endBurst();
+        return this.clipboard.removeLast();
+    }
+
+    int clear() {
+        this.endBurst();
+        return this.clipboard.clear();
+    }
+
+    private void endBurst() {
+        this.entryCoords = null;
+        this.entryFeedback = null;
+        this.entryLastPart = null;
+        this.entryLastPartTick = 0L;
     }
 
     /**
@@ -89,12 +108,12 @@ public final class FeedbackSession {
                     ? EnumOutcome.CONTINUED
                     : EnumOutcome.NOT_PENDING;
         }
-        this.pendingCoords = null;
         final String feedback = message.strip();
         if (CANCEL_WORD.equalsIgnoreCase(feedback)) {
-            this.entryFeedback = null;
+            this.cancel();
             return EnumOutcome.CANCELLED;
         }
+        this.pendingCoords = null;
         this.clipboard.add(FeedbackClipboard.formatEntry(coords, feedback));
         this.entryCoords = coords;
         this.entryFeedback = feedback;
@@ -112,7 +131,7 @@ public final class FeedbackSession {
             return false;
         }
         if (now != this.entryLastPartTick) {
-            this.entryFeedback = null;
+            this.endBurst();
             return false;
         }
         final boolean brokenInsideWord =

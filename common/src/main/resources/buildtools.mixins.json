@@ -3,7 +3,8 @@
   "package": "io.github.brainage04.buildtools.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "CommandSuggestionsMixin"
+    "CommandSuggestionsMixin",
+    "MinecraftUseItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
