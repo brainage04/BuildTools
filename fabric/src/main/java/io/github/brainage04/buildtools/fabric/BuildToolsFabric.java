@@ -27,7 +27,7 @@ public final class BuildToolsFabric implements ClientModInitializer {
         BuildTools.FEEDBACK.loadHistory(FabricLoader.getInstance().getConfigDir());
         ClientSendMessageEvents.ALLOW_CHAT.register(BuildTools.FEEDBACK::allowChat);
         ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> BuildTools.FEEDBACK.disconnect());
+                (handler, client) -> BuildTools.disconnect());
         ClientTickEvents.END_CLIENT_TICK.register(client -> BuildTools.tick());
         ClientCommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess) -> BuildToolsCommand.register(dispatcher));

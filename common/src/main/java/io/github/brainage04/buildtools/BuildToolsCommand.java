@@ -3,7 +3,7 @@ package io.github.brainage04.buildtools;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 
-/** Registers {@code /buildtools wand|clear|mode}. */
+/** Registers {@code /buildtools wand|deselect|copy|list|undo|clear|mode}. */
 public final class BuildToolsCommand {
     /** The subcommands that chat click actions run too. */
     public static final String COPY = "copy";

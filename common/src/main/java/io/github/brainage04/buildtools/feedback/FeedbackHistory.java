@@ -47,26 +47,19 @@ public final class FeedbackHistory {
     /** What the history replaces the text from {@code replaceFrom} to the cursor with. */
     public record Completion(int replaceFrom, String text) {}
 
-    private static final class Stat {
-        private String text;
-        private int count;
-        private long lastSequence;
+    private record Occurrence(String text, long sequence) {}
 
-        private Stat(final String text) {
-            this.text = text;
-        }
-    }
-
-    private record Candidate(int tier, Stat stat, String completion) {}
+    private record Candidate(int tier, int count, long lastSequence, String completion) {}
 
     private static final Comparator<Candidate> RANKING =
             Comparator.comparingInt(Candidate::tier)
-                    .thenComparing(candidate -> -candidate.stat().count)
-                    .thenComparing(candidate -> -candidate.stat().lastSequence);
+                    .thenComparingInt(candidate -> -candidate.count())
+                    .thenComparingLong(candidate -> -candidate.lastSequence());
 
     private final Path file;
     private final ArrayDeque<String> log = new ArrayDeque<>();
-    private final Map<String, Stat> stats = new HashMap<>();
+    // Merging a split message can reveal an older spelling and rank for its first part.
+    private final Map<String, ArrayDeque<Occurrence>> stats = new HashMap<>();
     private long sequence;
 
     /** Reads the history from the file, which may not exist yet. */
@@ -105,7 +98,12 @@ public final class FeedbackHistory {
 
     /** Replaces the text recorded last, for a message that turned out to be one part of more. */
     public void replaceLast(final String text) {
-        this.remove(this.log.removeLast());
+        final String key = key(this.log.removeLast());
+        final ArrayDeque<Occurrence> occurrences = this.stats.get(key);
+        occurrences.removeLast();
+        if (occurrences.isEmpty()) {
+            this.stats.remove(key);
+        }
         this.record(text);
     }
 
@@ -125,15 +123,20 @@ public final class FeedbackHistory {
         final int wordStart = lastWordStart(typed);
         final String lastWord = typed.substring(wordStart);
         final List<Candidate> candidates = new ArrayList<>();
-        for (final Stat stat : this.stats.values()) {
-            final int at = matchIndex(stat.text, typed);
+        for (final ArrayDeque<Occurrence> occurrences : this.stats.values()) {
+            final Occurrence latest = occurrences.getLast();
+            final String text = latest.text();
+            final int at = matchIndex(text, typed);
             final int typedEnd = at + typed.length();
-            if (at < 0 || typedEnd >= stat.text.length()) {
+            if (at < 0 || typedEnd >= text.length()) {
                 continue;
             }
             candidates.add(
                     new Candidate(
-                            at == 0 ? 0 : 1, stat, lastWord + continuation(stat.text, typedEnd)));
+                            at == 0 ? 0 : 1,
+                            occurrences.size(),
+                            latest.sequence(),
+                            lastWord + continuation(text, typedEnd)));
         }
         candidates.sort(RANKING);
         final List<Completion> completions = new ArrayList<>(MAX_COMPLETIONS);
@@ -184,25 +187,21 @@ public final class FeedbackHistory {
 
     private void add(final String text) {
         this.log.addLast(text);
-        final Stat stat = this.stats.computeIfAbsent(key(text), key -> new Stat(text));
-        stat.text = text;
-        stat.count++;
-        stat.lastSequence = ++this.sequence;
-    }
-
-    private void remove(final String text) {
-        final String key = key(text);
-        final Stat stat = this.stats.get(key);
-        if (--stat.count == 0) {
-            this.stats.remove(key);
-        }
+        this.stats
+                .computeIfAbsent(key(text), key -> new ArrayDeque<>(1))
+                .addLast(new Occurrence(text, ++this.sequence));
     }
 
     /** Drops the oldest lines past the limit and returns whether it dropped any. */
     private boolean trim() {
         final boolean over = this.log.size() > MAX_ENTRIES;
         while (this.log.size() > MAX_ENTRIES) {
-            this.remove(this.log.removeFirst());
+            final String key = key(this.log.removeFirst());
+            final ArrayDeque<Occurrence> occurrences = this.stats.get(key);
+            occurrences.removeFirst();
+            if (occurrences.isEmpty()) {
+                this.stats.remove(key);
+            }
         }
         return over;
     }
