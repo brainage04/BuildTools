@@ -233,8 +233,8 @@ public final class BuildToolsShowcase {
                                                     new KeyEvent(
                                                             InputConstants.KEY_V,
                                                             'v',
-                                                            InputQuirks
-                                                                    .EDIT_SHORTCUT_KEY_MODIFIER)));
+                                                            InputQuirks.EDIT_SHORTCUT_KEY_MODIFIER,
+                                                            false)));
                     this.rest(PASTED_TICKS);
                     this.context.getInput().pressKey(InputConstants.KEY_RETURN);
                     ClientGameTestCommands.awaitChat(this.context, this.range());
